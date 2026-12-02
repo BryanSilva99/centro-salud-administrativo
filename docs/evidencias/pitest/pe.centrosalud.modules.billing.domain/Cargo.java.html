@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+    <link rel="stylesheet" type="text/css" href="../style.css">
+</head>
+<body>
+
+
+<h1>Cargo.java</h1>
+
+<table class="src">
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@7935648_1'/>
+1
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@7935648_1'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>package pe.centrosalud.modules.billing.domain;</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@7935648_2'/>
+2
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@7935648_2'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''></span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@7935648_3'/>
+3
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@7935648_3'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>import java.math.BigDecimal;</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@7935648_4'/>
+4
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@7935648_4'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>import java.util.Objects;</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@7935648_5'/>
+5
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@7935648_5'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>import java.util.UUID;</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@7935648_6'/>
+6
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@7935648_6'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''></span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@7935648_7'/>
+7
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@7935648_7'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>/**</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@7935648_8'/>
+8
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@7935648_8'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''> * Cargo por servicio seg&#250;n RF-19 y RN-13. Un cargo vigente por cita; importe en PEN con dos</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@7935648_9'/>
+9
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@7935648_9'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''> * decimales.</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@7935648_10'/>
+10
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@7935648_10'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''> */</span></pre></td></tr>
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@7935648_11'/>
+11
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@7935648_11'></a>
+<span>
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class=''>public record Cargo(UUID id, UUID citaId, UUID pacienteId, BigDecimal importe, EstadoCargo estado) {</span></pre></td></tr>
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@7935648_12'/>
+12
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@7935648_12'></a>
+<span>
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class=''>  public Cargo {</span></pre></td></tr>
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@7935648_13'/>
+13
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@7935648_13'></a>
+<span>
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class=''>    Objects.requireNonNull(id, &#34;El cargo debe tener un ID&#34;);</span></pre></td></tr>
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@7935648_14'/>
+14
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@7935648_14'></a>
+<span>
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class=''>    Objects.requireNonNull(citaId, &#34;El cargo debe estar vinculado a una cita&#34;);</span></pre></td></tr>
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@7935648_15'/>
+15
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@7935648_15'></a>
+<span>
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class=''>    Objects.requireNonNull(pacienteId, &#34;El cargo debe estar vinculado a un paciente&#34;);</span></pre></td></tr>
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@7935648_16'/>
+16
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@7935648_16'></a>
+<span>
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class=''>    Objects.requireNonNull(importe, &#34;El cargo debe tener un importe&#34;);</span></pre></td></tr>
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@7935648_17'/>
+17
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@7935648_17'></a>
+<span>
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class=''>    Objects.requireNonNull(estado, &#34;El cargo debe tener un estado&#34;);</span></pre></td></tr>
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@7935648_18'/>
+18
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@7935648_18'></a>
+<span>
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class=''>    if (importe.compareTo(BigDecimal.ZERO) &#60; 0) {</span></pre></td></tr>
+
+<tr>
+<td class='uncovered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@7935648_19'/>
+19
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@7935648_19'></a>
+<span>
+</span>
+</span>
+</td>
+<td class='uncovered'><pre><span  class=''>      throw new IllegalArgumentException(&#34;El importe no puede ser negativo&#34;);</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@7935648_20'/>
+20
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@7935648_20'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>    }</span></pre></td></tr>
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@7935648_21'/>
+21
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@7935648_21'></a>
+<span>
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class=''>  }</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@7935648_22'/>
+22
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@7935648_22'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''></span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@7935648_23'/>
+23
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@7935648_23'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>  public boolean estaVigente() {</span></pre></td></tr>
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@7935648_24'/>
+24
+</td>
+<td class='killed'>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@7935648_24'>2</a>
+<span>
+1. estaVigente : replaced boolean return with true for pe/centrosalud/modules/billing/domain/Cargo::estaVigente &rarr; KILLED<br/>
+2. estaVigente : negated conditional &rarr; KILLED<br/>
+
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class='killed'>    return estado != EstadoCargo.ANULADO;</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@7935648_25'/>
+25
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@7935648_25'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>  }</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@7935648_26'/>
+26
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@7935648_26'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''></span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@7935648_27'/>
+27
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@7935648_27'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>  public boolean estaAnulado() {</span></pre></td></tr>
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@7935648_28'/>
+28
+</td>
+<td class='killed'>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@7935648_28'>2</a>
+<span>
+1. estaAnulado : negated conditional &rarr; KILLED<br/>
+2. estaAnulado : replaced boolean return with true for pe/centrosalud/modules/billing/domain/Cargo::estaAnulado &rarr; KILLED<br/>
+
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class='killed'>    return estado == EstadoCargo.ANULADO;</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@7935648_29'/>
+29
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@7935648_29'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>  }</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@7935648_30'/>
+30
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@7935648_30'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>}</span></pre></td></tr>
+
+
+
+<tr><td></td><td></td><td><h2>Mutations</h2></td></tr>
+
+<tr>
+<td><a href='#org.pitest.mutationtest.report.html.SourceFile@7935648_24'>24</a></td> 
+<td></td>
+<td>
+
+<a name='grouporg.pitest.mutationtest.report.html.SourceFile@7935648_24'/> 
+
+<p class='KILLED'><span class='pop'>1.<span><b>1</b><br/><b>Location : </b>estaVigente<br/><b>Killed by : </b>pe.centrosalud.unit.billing.EstadosEconomicosTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.billing.EstadosEconomicosTest]/[test-template:soloUnCargoAnuladoDejaDeEstarVigente(pe.centrosalud.modules.billing.domain.EstadoCargo)]/[test-template-invocation:#4]</span></span> replaced boolean return with true for pe/centrosalud/modules/billing/domain/Cargo::estaVigente &rarr; KILLED</span>
+</div> <p class='KILLED'><span class='pop'>2.<span><b>2</b><br/><b>Location : </b>estaVigente<br/><b>Killed by : </b>pe.centrosalud.unit.billing.EstadosEconomicosTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.billing.EstadosEconomicosTest]/[test-template:soloUnCargoAnuladoDejaDeEstarVigente(pe.centrosalud.modules.billing.domain.EstadoCargo)]/[test-template-invocation:#3]</span></span> negated conditional &rarr; KILLED</span>
+</div> 
+</td>
+</tr>
+<tr>
+<td><a href='#org.pitest.mutationtest.report.html.SourceFile@7935648_28'>28</a></td> 
+<td></td>
+<td>
+
+<a name='grouporg.pitest.mutationtest.report.html.SourceFile@7935648_28'/> 
+
+<p class='KILLED'><span class='pop'>1.<span><b>1</b><br/><b>Location : </b>estaAnulado<br/><b>Killed by : </b>pe.centrosalud.unit.billing.EstadosEconomicosTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.billing.EstadosEconomicosTest]/[test-template:soloUnCargoAnuladoDejaDeEstarVigente(pe.centrosalud.modules.billing.domain.EstadoCargo)]/[test-template-invocation:#3]</span></span> negated conditional &rarr; KILLED</span>
+</div> <p class='KILLED'><span class='pop'>2.<span><b>2</b><br/><b>Location : </b>estaAnulado<br/><b>Killed by : </b>pe.centrosalud.unit.billing.EstadosEconomicosTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.billing.EstadosEconomicosTest]/[test-template:soloUnCargoAnuladoDejaDeEstarVigente(pe.centrosalud.modules.billing.domain.EstadoCargo)]/[test-template-invocation:#3]</span></span> replaced boolean return with true for pe/centrosalud/modules/billing/domain/Cargo::estaAnulado &rarr; KILLED</span>
+</div> 
+</td>
+</tr>
+
+</table>
+
+
+<h2>Active mutators</h2>
+<ul>
+<li class='mutator'>CONDITIONALS_BOUNDARY</li>
+<li class='mutator'>EMPTY_RETURNS</li>
+<li class='mutator'>FALSE_RETURNS</li>
+<li class='mutator'>INCREMENTS</li>
+<li class='mutator'>INVERT_NEGS</li>
+<li class='mutator'>MATH</li>
+<li class='mutator'>NEGATE_CONDITIONALS</li>
+<li class='mutator'>NULL_RETURNS</li>
+<li class='mutator'>PRIMITIVE_RETURNS</li>
+<li class='mutator'>TRUE_RETURNS</li>
+<li class='mutator'>VOID_METHOD_CALLS</li>
+
+</ul>
+
+<h2>Tests examined</h2>
+<ul>
+<li>pe.centrosalud.unit.billing.EstadosEconomicosTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.billing.EstadosEconomicosTest]/[test-template:soloUnCargoAnuladoDejaDeEstarVigente(pe.centrosalud.modules.billing.domain.EstadoCargo)]/[test-template-invocation:#3] (0 ms)</li><li>pe.centrosalud.unit.billing.EstadosEconomicosTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.billing.EstadosEconomicosTest]/[test-template:soloUnCargoAnuladoDejaDeEstarVigente(pe.centrosalud.modules.billing.domain.EstadoCargo)]/[test-template-invocation:#2] (0 ms)</li><li>pe.centrosalud.unit.billing.EstadosEconomicosTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.billing.EstadosEconomicosTest]/[test-template:soloUnCargoAnuladoDejaDeEstarVigente(pe.centrosalud.modules.billing.domain.EstadoCargo)]/[test-template-invocation:#4] (0 ms)</li><li>pe.centrosalud.unit.billing.EstadosEconomicosTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.billing.EstadosEconomicosTest]/[test-template:soloUnCargoAnuladoDejaDeEstarVigente(pe.centrosalud.modules.billing.domain.EstadoCargo)]/[test-template-invocation:#1] (0 ms)</li><li>pe.centrosalud.unit.billing.RegistrarCargoTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.billing.RegistrarCargoTest]/[method:rechazarCargoDuplicado()] (2 ms)</li><li>pe.centrosalud.unit.billing.RegistrarPagoTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.billing.RegistrarPagoTest]/[method:rechazarPagoSesionCerrada()] (0 ms)</li><li>pe.centrosalud.unit.billing.ReglasCajaTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.billing.ReglasCajaTest]/[method:pagoRechazaCargoOSesionInexistentes()] (1 ms)</li><li>pe.centrosalud.unit.billing.RegistrarPagoTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.billing.RegistrarPagoTest]/[method:rechazarPagoExcedeSaldo()] (0 ms)</li><li>pe.centrosalud.unit.billing.RegistrarPagoTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.billing.RegistrarPagoTest]/[method:registrarPagoTotalValido()] (1 ms)</li><li>pe.centrosalud.unit.billing.ReglasCajaTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.billing.ReglasCajaTest]/[method:pagoParcialYTotalActualizanEstadoSegunSaldoTrasDevolucion()] (1 ms)</li><li>pe.centrosalud.unit.billing.ReglasCajaTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.billing.ReglasCajaTest]/[method:saldoConservaMovimientosYReincorporaDevoluciones()] (1 ms)</li><li>pe.centrosalud.unit.billing.ConsultarSaldoTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.billing.ConsultarSaldoTest]/[method:consultarSaldoConPagosParciales()] (16 ms)</li>
+</ul>
+
+<br/>
+
+Report generated by <a href='https://pitest.org'>PIT</a> 1.22.0
+
+</body>
+</html>

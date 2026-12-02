@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+    <link rel="stylesheet" type="text/css" href="../style.css">
+</head>
+<body>
+
+
+<h1>HorarioCita.java</h1>
+
+<table class="src">
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@3c5720cc_1'/>
+1
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@3c5720cc_1'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>package pe.centrosalud.modules.appointments.domain;</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@3c5720cc_2'/>
+2
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@3c5720cc_2'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''></span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@3c5720cc_3'/>
+3
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@3c5720cc_3'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>import java.time.Duration;</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@3c5720cc_4'/>
+4
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@3c5720cc_4'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>import java.time.Instant;</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@3c5720cc_5'/>
+5
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@3c5720cc_5'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>import java.util.Objects;</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@3c5720cc_6'/>
+6
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@3c5720cc_6'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''></span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@3c5720cc_7'/>
+7
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@3c5720cc_7'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>/** Intervalo de una reserva, cerrado en el inicio y abierto en el final. */</span></pre></td></tr>
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@3c5720cc_8'/>
+8
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@3c5720cc_8'></a>
+<span>
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class=''>public record HorarioCita(Instant inicio, Instant fin) {</span></pre></td></tr>
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@3c5720cc_9'/>
+9
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@3c5720cc_9'></a>
+<span>
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class=''>  public HorarioCita {</span></pre></td></tr>
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@3c5720cc_10'/>
+10
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@3c5720cc_10'></a>
+<span>
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class=''>    Objects.requireNonNull(inicio, &#34;El inicio es obligatorio&#34;);</span></pre></td></tr>
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@3c5720cc_11'/>
+11
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@3c5720cc_11'></a>
+<span>
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class=''>    Objects.requireNonNull(fin, &#34;El fin es obligatorio&#34;);</span></pre></td></tr>
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@3c5720cc_12'/>
+12
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@3c5720cc_12'></a>
+<span>
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class=''>    if (!fin.isAfter(inicio)) {</span></pre></td></tr>
+
+<tr>
+<td class='uncovered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@3c5720cc_13'/>
+13
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@3c5720cc_13'></a>
+<span>
+</span>
+</span>
+</td>
+<td class='uncovered'><pre><span  class=''>      throw new IllegalArgumentException(&#34;El fin debe ser posterior al inicio&#34;);</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@3c5720cc_14'/>
+14
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@3c5720cc_14'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>    }</span></pre></td></tr>
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@3c5720cc_15'/>
+15
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@3c5720cc_15'></a>
+<span>
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class=''>  }</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@3c5720cc_16'/>
+16
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@3c5720cc_16'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''></span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@3c5720cc_17'/>
+17
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@3c5720cc_17'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>  public static HorarioCita desde(Instant inicio, int duracionMinutos) {</span></pre></td></tr>
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@3c5720cc_18'/>
+18
+</td>
+<td class='survived'>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@3c5720cc_18'>2</a>
+<span>
+1. desde : changed conditional boundary &rarr; SURVIVED<br/>
+2. desde : negated conditional &rarr; KILLED<br/>
+
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class='survived'>    if (duracionMinutos &#60;= 0) throw new IllegalArgumentException(&#34;La duraci&#243;n debe ser positiva&#34;);</span></pre></td></tr>
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@3c5720cc_19'/>
+19
+</td>
+<td class='killed'>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@3c5720cc_19'>1</a>
+<span>
+1. desde : replaced return value with null for pe/centrosalud/modules/appointments/domain/HorarioCita::desde &rarr; KILLED<br/>
+
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class='killed'>    return new HorarioCita(inicio, inicio.plus(Duration.ofMinutes(duracionMinutos)));</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@3c5720cc_20'/>
+20
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@3c5720cc_20'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>  }</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@3c5720cc_21'/>
+21
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@3c5720cc_21'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''></span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@3c5720cc_22'/>
+22
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@3c5720cc_22'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>  public boolean seCruzaCon(HorarioCita otro) {</span></pre></td></tr>
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@3c5720cc_23'/>
+23
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@3c5720cc_23'></a>
+<span>
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class=''>    Objects.requireNonNull(otro, &#34;El intervalo es obligatorio&#34;);</span></pre></td></tr>
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@3c5720cc_24'/>
+24
+</td>
+<td class='killed'>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@3c5720cc_24'>3</a>
+<span>
+1. seCruzaCon : replaced boolean return with true for pe/centrosalud/modules/appointments/domain/HorarioCita::seCruzaCon &rarr; KILLED<br/>
+2. seCruzaCon : negated conditional &rarr; KILLED<br/>
+3. seCruzaCon : negated conditional &rarr; KILLED<br/>
+
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class='killed'>    return inicio.isBefore(otro.fin) &#38;&#38; fin.isAfter(otro.inicio);</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@3c5720cc_25'/>
+25
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@3c5720cc_25'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>  }</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@3c5720cc_26'/>
+26
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@3c5720cc_26'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>}</span></pre></td></tr>
+
+
+
+<tr><td></td><td></td><td><h2>Mutations</h2></td></tr>
+
+<tr>
+<td><a href='#org.pitest.mutationtest.report.html.SourceFile@3c5720cc_18'>18</a></td> 
+<td></td>
+<td>
+
+<a name='grouporg.pitest.mutationtest.report.html.SourceFile@3c5720cc_18'/> 
+
+<p class='KILLED'><span class='pop'>1.<span><b>1</b><br/><b>Location : </b>desde<br/><b>Killed by : </b>pe.centrosalud.unit.CitaAppointmentsTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.CitaAppointmentsTest]/[method:programaConservandoDuracionYCondicionEconomica()]</span></span> negated conditional &rarr; KILLED</span>
+</div> <p class='SURVIVED'><span class='pop'>2.<span><b>2</b><br/><b>Location : </b>desde<br/><b>Killed by : </b>none</span></span> changed conditional boundary &rarr; SURVIVED</span>
+<a title="Click to view covering tests" class="view-covered-by-tests" onClick="document.getElementById('MutationIdentifier-[location=Location-[clazz=pe.centrosalud.modules.appointments.domain.HorarioCita,-method=desde,-methodDesc=(Ljava/time/Instant;I)Lpe/centrosalud/modules/appointments/domain/HorarioCita;],-indexes=[4],-mutator=org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator]').style.display=(document.getElementById('MutationIdentifier-[location=Location-[clazz=pe.centrosalud.modules.appointments.domain.HorarioCita,-method=desde,-methodDesc=(Ljava/time/Instant;I)Lpe/centrosalud/modules/appointments/domain/HorarioCita;],-indexes=[4],-mutator=org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator]').style.display == 'block')?'none':'block';">Covering tests</a>
+<div class="covered-tests" id="MutationIdentifier-[location=Location-[clazz=pe.centrosalud.modules.appointments.domain.HorarioCita,-method=desde,-methodDesc=(Ljava/time/Instant;I)Lpe/centrosalud/modules/appointments/domain/HorarioCita;],-indexes=[4],-mutator=org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator]" style="display:none;">Covered by tests:
+<ul>
+<li>pe.centrosalud.unit.ReglasCitaTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.ReglasCitaTest]/[method:duracionCeroNoEsUnaReservaValida()]</li> <li>pe.centrosalud.unit.CitaAppointmentsTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.CitaAppointmentsTest]/[method:programaConservandoDuracionYCondicionEconomica()]</li> <li>pe.centrosalud.unit.ReglasCitaTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.ReglasCitaTest]/[method:restaurarConservaReservaYMarcasDeCierre()]</li> <li>pe.centrosalud.unit.CitaAppointmentsTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.CitaAppointmentsTest]/[method:rechazaCrucePeroPermiteIntervalosContiguos()]</li> <li>pe.centrosalud.unit.CitaAppointmentsTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.CitaAppointmentsTest]/[method:unaReprogramacionInvalidaNoCambiaLaCita()]</li> <li>pe.centrosalud.unit.ReglasCitaTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.ReglasCitaTest]/[method:reprogramarIncrementaVersionYRechazaUnaVersionObsoleta()]</li> <li>pe.centrosalud.unit.CitaAppointmentsTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.CitaAppointmentsTest]/[method:reprogramaConservandoIdentidadYRegistraHistorial()]</li> 
+</ul>
+</div></div> 
+</td>
+</tr>
+<tr>
+<td><a href='#org.pitest.mutationtest.report.html.SourceFile@3c5720cc_19'>19</a></td> 
+<td></td>
+<td>
+
+<a name='grouporg.pitest.mutationtest.report.html.SourceFile@3c5720cc_19'/> 
+
+<p class='KILLED'><span class='pop'>1.<span><b>1</b><br/><b>Location : </b>desde<br/><b>Killed by : </b>pe.centrosalud.unit.CitaAppointmentsTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.CitaAppointmentsTest]/[method:programaConservandoDuracionYCondicionEconomica()]</span></span> replaced return value with null for pe/centrosalud/modules/appointments/domain/HorarioCita::desde &rarr; KILLED</span>
+</div> 
+</td>
+</tr>
+<tr>
+<td><a href='#org.pitest.mutationtest.report.html.SourceFile@3c5720cc_24'>24</a></td> 
+<td></td>
+<td>
+
+<a name='grouporg.pitest.mutationtest.report.html.SourceFile@3c5720cc_24'/> 
+
+<p class='KILLED'><span class='pop'>1.<span><b>1</b><br/><b>Location : </b>seCruzaCon<br/><b>Killed by : </b>pe.centrosalud.unit.CitaAppointmentsTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.CitaAppointmentsTest]/[method:rechazaCrucePeroPermiteIntervalosContiguos()]</span></span> replaced boolean return with true for pe/centrosalud/modules/appointments/domain/HorarioCita::seCruzaCon &rarr; KILLED</span>
+</div> <p class='KILLED'><span class='pop'>2.<span><b>2</b><br/><b>Location : </b>seCruzaCon<br/><b>Killed by : </b>pe.centrosalud.unit.CitaAppointmentsTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.CitaAppointmentsTest]/[method:rechazaCrucePeroPermiteIntervalosContiguos()]</span></span> negated conditional &rarr; KILLED</span>
+</div> <p class='KILLED'><span class='pop'>3.<span><b>3</b><br/><b>Location : </b>seCruzaCon<br/><b>Killed by : </b>pe.centrosalud.unit.CitaAppointmentsTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.CitaAppointmentsTest]/[method:rechazaCrucePeroPermiteIntervalosContiguos()]</span></span> negated conditional &rarr; KILLED</span>
+</div> 
+</td>
+</tr>
+
+</table>
+
+
+<h2>Active mutators</h2>
+<ul>
+<li class='mutator'>CONDITIONALS_BOUNDARY</li>
+<li class='mutator'>EMPTY_RETURNS</li>
+<li class='mutator'>FALSE_RETURNS</li>
+<li class='mutator'>INCREMENTS</li>
+<li class='mutator'>INVERT_NEGS</li>
+<li class='mutator'>MATH</li>
+<li class='mutator'>NEGATE_CONDITIONALS</li>
+<li class='mutator'>NULL_RETURNS</li>
+<li class='mutator'>PRIMITIVE_RETURNS</li>
+<li class='mutator'>TRUE_RETURNS</li>
+<li class='mutator'>VOID_METHOD_CALLS</li>
+
+</ul>
+
+<h2>Tests examined</h2>
+<ul>
+<li>pe.centrosalud.unit.CitaAppointmentsTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.CitaAppointmentsTest]/[method:programaConservandoDuracionYCondicionEconomica()] (0 ms)</li><li>pe.centrosalud.unit.ReglasCitaTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.ReglasCitaTest]/[method:restaurarConservaReservaYMarcasDeCierre()] (0 ms)</li><li>pe.centrosalud.unit.CitaAppointmentsTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.CitaAppointmentsTest]/[method:rechazaCrucePeroPermiteIntervalosContiguos()] (0 ms)</li><li>pe.centrosalud.unit.CitaAppointmentsTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.CitaAppointmentsTest]/[method:unaReprogramacionInvalidaNoCambiaLaCita()] (2 ms)</li><li>pe.centrosalud.unit.ReglasCitaTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.ReglasCitaTest]/[method:reprogramarIncrementaVersionYRechazaUnaVersionObsoleta()] (0 ms)</li><li>pe.centrosalud.unit.CitaAppointmentsTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.CitaAppointmentsTest]/[method:reprogramaConservandoIdentidadYRegistraHistorial()] (1 ms)</li><li>pe.centrosalud.unit.ReglasCitaTest.[engine:junit-jupiter]/[class:pe.centrosalud.unit.ReglasCitaTest]/[method:duracionCeroNoEsUnaReservaValida()] (0 ms)</li>
+</ul>
+
+<br/>
+
+Report generated by <a href='https://pitest.org'>PIT</a> 1.22.0
+
+</body>
+</html>
