@@ -85,8 +85,9 @@ las credenciales no se consumen como argumentos de build.
 un valor antiguo puede desviar la conexión. El pool usa la red privada de la región;
 el bootstrap externo exige TLS con validación de certificado y hostname.
 
-No hay secretos adicionales que copiar manualmente al backend: la contraseña de
-BD se referencia con `fromDatabase`. Para cualquier secreto manual futuro usar
+La contraseña de BD se referencia con `fromDatabase`. La telemetría opcional
+requiere endpoint OTLP y clave de ingestión en Environment del backend; ver
+[Observabilidad SigNoz](OBSERVABILIDAD_SIGNOZ.md). Para secretos manuales usar
 `sync: false`, nunca `value`, y completarlo en Environment del servicio. Render
 solo pide esos valores al crear el Blueprint; en actualizaciones deben introducirse
 manualmente. `ADMIN_PASSWORD` no es un secreto del servicio: permanece únicamente
@@ -224,7 +225,7 @@ productiva de salud. [Restricciones Free](https://render.com/docs/free).
 El canal público Nginx→API consume tráfico saliente y puede sufrir arranques fríos
 independientes. Revisar cuotas de builds, transferencia y memoria. Las credenciales
 únicas de BD, la falta de redundancia y la necesidad de probar concurrencia siguen
-siendo límites declarados. SigNoz/OpenTelemetry queda para otra tarea.
+siendo límites declarados. Ver [Observabilidad SigNoz](OBSERVABILIDAD_SIGNOZ.md).
 
 ## Registro de verificaciones
 

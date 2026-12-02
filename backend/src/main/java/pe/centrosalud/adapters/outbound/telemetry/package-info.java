@@ -1,2 +1,2 @@
-/** Futura instrumentación técnica para SigNoz. Estructura únicamente: implementación pendiente. */
+/** Observaciones de reserva/pago y filtrado de privacidad antes de exportar trazas OTLP. */
 package pe.centrosalud.adapters.outbound.telemetry;

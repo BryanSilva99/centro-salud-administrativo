@@ -28,6 +28,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import pe.centrosalud.adapters.inbound.http.identity.PrincipalSesion;
+import pe.centrosalud.adapters.outbound.telemetry.TelemetriaFlujos;
 import pe.centrosalud.modules.appointments.application.usecases.AccesoCitasDenegado;
 import pe.centrosalud.modules.appointments.application.usecases.CancelarCita;
 import pe.centrosalud.modules.appointments.application.usecases.CitaDetalle;
@@ -56,6 +57,7 @@ public class CitasController {
   private final ConsultarContextoCitas contexto;
   private final ConsultarAgendaCitas agenda;
   private final ConsultarDisponibilidadCitas disponibilidad;
+  private final TelemetriaFlujos telemetria;
   private final ProgramarCita programar;
   private final ReprogramarCita reprogramar;
   private final RegistrarLlegadaCita registrarLlegada;
@@ -68,6 +70,7 @@ public class CitasController {
   private final RetirarEsperaCita retirarEspera;
 
   public CitasController(
+      TelemetriaFlujos telemetria,
       ConsultarContextoCitas contexto,
       ConsultarAgendaCitas agenda,
       ConsultarDisponibilidadCitas disponibilidad,
@@ -81,6 +84,7 @@ public class CitasController {
       CancelarCita cancelar,
       RegistrarAusenciaCita registrarAusencia,
       RetirarEsperaCita retirarEspera) {
+    this.telemetria = telemetria;
     this.contexto = contexto;
     this.agenda = agenda;
     this.disponibilidad = disponibilidad;
@@ -135,16 +139,18 @@ public class CitasController {
       @AuthenticationPrincipal PrincipalSesion actor,
       @Valid @RequestBody ProgramarRequest request) {
     var resultado =
-        programar.ejecutar(
-            new ProgramarCita.Comando(
-                actor.id(),
-                request.pacienteId(),
-                request.profesionalId(),
-                request.servicioId(),
-                request.consultorioId(),
-                request.modalidad(),
-                request.fecha(),
-                request.hora()));
+        telemetria.reserva(
+            () ->
+                programar.ejecutar(
+                    new ProgramarCita.Comando(
+                        actor.id(),
+                        request.pacienteId(),
+                        request.profesionalId(),
+                        request.servicioId(),
+                        request.consultorioId(),
+                        request.modalidad(),
+                        request.fecha(),
+                        request.hora())));
     return ResponseEntity.status(HttpStatus.CREATED).body(CitaResponse.from(resultado));
   }
 

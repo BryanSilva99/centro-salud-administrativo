@@ -20,6 +20,16 @@ services:
     dockerfilePath: ./backend/Dockerfile
     healthCheckPath: /actuator/health
     envVars:
+      - key: OTEL_EXPORTER_OTLP_ENDPOINT
+        sync: false
+      - key: SIGNOZ_INGESTION_KEY
+        sync: false
+      - key: OTEL_SERVICE_NAME
+        value: centro-salud-api
+      - key: OTEL_DEPLOYMENT_ENVIRONMENT
+        value: render
+      - key: OTEL_TRACES_SAMPLER_ARG
+        value: "1.0"
       - key: DB_HOST
         fromDatabase:
           name: centro-salud-db

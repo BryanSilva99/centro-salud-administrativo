@@ -7,6 +7,7 @@ import org.springframework.http.*;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import pe.centrosalud.adapters.inbound.http.identity.PrincipalSesion;
+import pe.centrosalud.adapters.outbound.telemetry.TelemetriaFlujos;
 import pe.centrosalud.modules.billing.application.usecases.*;
 import pe.centrosalud.modules.billing.domain.*;
 
@@ -14,9 +15,11 @@ import pe.centrosalud.modules.billing.domain.*;
 @RequestMapping("/api/billing")
 public class BillingController {
   private final CajaIntegrada caja;
+  private final TelemetriaFlujos telemetria;
 
-  public BillingController(CajaIntegrada caja) {
+  public BillingController(CajaIntegrada caja, TelemetriaFlujos telemetria) {
     this.caja = caja;
+    this.telemetria = telemetria;
   }
 
   @GetMapping("/contexto")
@@ -38,14 +41,17 @@ public class BillingController {
 
   @PostMapping("/pagos")
   public Pago pagar(@AuthenticationPrincipal PrincipalSesion actor, @RequestBody PagoRequest r) {
-    return caja.pagar(
-        actor.id(),
-        r.cargoId(),
-        r.sesionCajaId(),
-        r.importe(),
+    return telemetria.pago(
         r.medio(),
-        r.referencia(),
-        r.clave());
+        () ->
+            caja.pagar(
+                actor.id(),
+                r.cargoId(),
+                r.sesionCajaId(),
+                r.importe(),
+                r.medio(),
+                r.referencia(),
+                r.clave()));
   }
 
   @GetMapping("/cargos/{id}/saldo")

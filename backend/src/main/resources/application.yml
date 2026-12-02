@@ -31,7 +31,44 @@ server:
         http-only: true
         same-site: strict
         secure: ${SESSION_COOKIE_SECURE:true}
+logging:
+  pattern:
+    correlation: "[trace_id=%X{traceId:-} span_id=%X{spanId:-}] "
 management:
+  opentelemetry:
+    map-environment-variables: false
+    resource-attributes:
+      service.name: ${OTEL_SERVICE_NAME:centro-salud-api}
+      deployment.environment: ${OTEL_DEPLOYMENT_ENVIRONMENT:local}
+    tracing:
+      export:
+        max-queue-size: 256
+        max-batch-size: 64
+        schedule-delay: 5s
+        timeout: 2s
+        otlp:
+          transport: http
+          timeout: 2s
+          headers:
+            signoz-ingestion-key: ${SIGNOZ_INGESTION_KEY:}
+  tracing:
+    sampling:
+      probability: ${OTEL_TRACES_SAMPLER_ARG:1.0}
+    baggage:
+      enabled: false
+  logging:
+    export:
+      otlp:
+        enabled: false
+  otlp:
+    metrics:
+      export:
+        step: 60s
+        connect-timeout: 1s
+        read-timeout: 2s
+        batch-size: 256
+        headers:
+          signoz-ingestion-key: ${SIGNOZ_INGESTION_KEY:}
   endpoints:
     web:
       discovery:
