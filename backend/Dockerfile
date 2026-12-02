@@ -17,5 +17,5 @@ COPY --from=build --chown=app:app /build/target/centro-salud-api-0.0.1-SNAPSHOT.
 USER app
 EXPOSE 8080
 HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --retries=12 \
-    CMD test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/api/auth/me)" = 401
+    CMD curl --fail --silent --output /dev/null "http://127.0.0.1:${PORT:-${SERVER_PORT:-8080}}/actuator/health" || exit 1
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

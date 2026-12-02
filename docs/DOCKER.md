@@ -88,3 +88,11 @@ Este despliegue es para pruebas locales por HTTP: `SESSION_COOKIE_SECURE=false` 
 La prueba se ejecutó en un proyecto Compose aislado y se retiró su volumen temporal al terminar. Se dejó el proyecto local `centro-salud` listo en el puerto 8088 con un ADM nuevo, sin copiar datos del entorno previo. No se ejecutaron pruebas nativas en Windows/macOS o ARM; se fijan finales LF para scripts y las imágenes base no fuerzan arquitectura.
 
 Referencias de implementación: [construcciones por etapas](https://docs.docker.com/build/building/multi-stage/), [dependencias saludables](https://docs.docker.com/compose/how-tos/startup-order/) e [imagen oficial PostgreSQL](https://hub.docker.com/_/postgres).
+
+
+## Configuración compartida con Render
+
+El backend comprueba `/actuator/health` y conserva `DB_URL` y `SERVER_PORT` locales.
+Nginx utiliza una plantilla oficial con valores por defecto `PORT=80`,
+`BACKEND_SCHEME=http` y `BACKEND_HOST=backend:8080`; Compose no requiere cambios.
+Para desplegar en nube, seguir [Despliegue en Render](DESPLIEGUE_NUBE.md).

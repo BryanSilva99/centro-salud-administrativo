@@ -8,8 +8,10 @@ COPY public/ public/
 RUN npm run build
 
 FROM nginx:1.28-alpine AS runtime
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+ENV PORT=80 BACKEND_SCHEME=http BACKEND_HOST=backend:8080
+ENV NGINX_ENVSUBST_FILTER="^(PORT|BACKEND_SCHEME|BACKEND_HOST)$"
+COPY nginx.conf /etc/nginx/templates/default.conf.template
 COPY --from=build /build/dist/ /usr/share/nginx/html/
 EXPOSE 80
 HEALTHCHECK --interval=10s --timeout=3s --retries=5 \
-    CMD wget -q -O /dev/null http://127.0.0.1/health || exit 1
+    CMD wget -q -O /dev/null "http://127.0.0.1:${PORT:-80}/health" || exit 1

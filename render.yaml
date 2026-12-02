@@ -1,0 +1,75 @@
+# Todos los recursos deben permanecer en la misma región.
+databases:
+  - name: centro-salud-db
+    plan: free
+    region: oregon
+    postgresMajorVersion: "17"
+    databaseName: centro_salud
+    user: centro_salud
+
+services:
+  - type: web
+    name: centro-salud-api
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DB_HOST
+        fromDatabase:
+          name: centro-salud-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: centro-salud-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: centro-salud-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: centro-salud-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: centro-salud-db
+          property: password
+      - key: SPRING_SERVLET_ENCODING_CHARSET
+        value: UTF-8
+      - key: SPRING_SERVLET_ENCODING_FORCE
+        value: "true"
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      - key: SERVER_FORWARD_HEADERS_STRATEGY
+        value: framework
+      - key: JAVA_TOOL_OPTIONS
+        value: "-XX:MaxRAMPercentage=50.0 -XX:+UseSerialGC -XX:ActiveProcessorCount=1 -Xss512k"
+      - key: SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE
+        value: "5"
+      - key: SERVER_TOMCAT_THREADS_MAX
+        value: "20"
+      - key: PUBLIC_BACKEND_HOST
+        fromService:
+          type: web
+          name: centro-salud-api
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+
+  - type: web
+    name: centro-salud-web
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerContext: ./frontend
+    dockerfilePath: ./frontend/Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: BACKEND_SCHEME
+        value: https
+      - key: BACKEND_HOST
+        fromService:
+          type: web
+          name: centro-salud-api
+          envVarKey: PUBLIC_BACKEND_HOST

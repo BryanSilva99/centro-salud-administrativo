@@ -4,7 +4,7 @@ spring:
   config:
     import: optional:file:./.env[.properties]
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/centro_salud}
+    url: ${DB_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:centro_salud}}
     username: ${DB_USERNAME:centro_salud}
     password: ${DB_PASSWORD}
   jpa:
@@ -23,10 +23,27 @@ spring:
     jdbc:
       initialize-schema: never
 server:
-  port: ${SERVER_PORT:8080}
+  port: ${PORT:${SERVER_PORT:8080}}
+  forward-headers-strategy: ${SERVER_FORWARD_HEADERS_STRATEGY:none}
   servlet:
     session:
       cookie:
         http-only: true
         same-site: strict
         secure: ${SESSION_COOKIE_SECURE:true}
+management:
+  endpoints:
+    web:
+      discovery:
+        enabled: false
+      exposure:
+        include: health
+    jmx:
+      exposure:
+        exclude: "*"
+  endpoint:
+    health:
+      probes:
+        enabled: false
+      show-details: never
+      show-components: never
