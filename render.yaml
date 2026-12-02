@@ -6,6 +6,9 @@ databases:
     postgresMajorVersion: "17"
     databaseName: centro_salud
     user: centro_salud
+    # Zero Trust: sin acceso externo; el backend usa la red privada de Render.
+    # Para el bootstrap del ADM, permitir temporalmente solo la IP propia /32.
+    ipAllowList: []
 
 services:
   - type: web

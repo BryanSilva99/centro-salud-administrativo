@@ -136,8 +136,10 @@ npm ci --prefix infra/docker --omit=dev
 ```
 
 En Postgres → Connect/Info, copiar la **External Database URL** (no la interna).
-En Access Control permitir temporalmente únicamente tu IP pública `/32` para
-bootstrap. Tras crearlo, deshabilitar acceso externo o retirar esa IP; la conexión
+Render crea las bases con la regla `0.0.0.0/0` ("everywhere") salvo que el Blueprint
+indique otra cosa; por eso `render.yaml` declara `ipAllowList: []` (sin acceso externo).
+En Networking → PostgreSQL Inbound IP Rules permitir temporalmente únicamente tu IP
+pública `/32` para bootstrap. Tras crearlo, deshabilitar acceso externo o retirar esa IP; la conexión
 privada del backend no depende de este acceso. No guardar la URL en `.env`, notas,
 historial ni mensajes; contiene la contraseña de BD.
 
