@@ -51,11 +51,6 @@ services:
         value: "5"
       - key: SERVER_TOMCAT_THREADS_MAX
         value: "20"
-      - key: PUBLIC_BACKEND_HOST
-        fromService:
-          type: web
-          name: centro-salud-api
-          envVarKey: RENDER_EXTERNAL_HOSTNAME
 
   - type: web
     name: centro-salud-web
@@ -68,8 +63,8 @@ services:
     envVars:
       - key: BACKEND_SCHEME
         value: https
+      # Hostname público del backend, sin https:// (p. ej. centro-salud-api.onrender.com).
+      # Render no permite encadenar referencias a RENDER_EXTERNAL_HOSTNAME; se completa
+      # al crear el Blueprint y se corrige en Environment si Render asignó un sufijo.
       - key: BACKEND_HOST
-        fromService:
-          type: web
-          name: centro-salud-api
-          envVarKey: PUBLIC_BACKEND_HOST
+        sync: false

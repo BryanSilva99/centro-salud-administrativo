@@ -48,11 +48,12 @@ disponibilidad ni escalado automático.
    admite una base Free activa: si ya existe otra, resolverlo antes de crear esta.
 4. Aplicar el Blueprint. Esperar Postgres disponible y backend saludable. Flyway
    ejecuta las migraciones al arrancar el backend, sin `preDeployCommand` ni jobs.
-5. Confirmar que el frontend recibe `BACKEND_HOST` con el hostname público real
-   del backend, incluido cualquier sufijo que Render asigne; no copiar nombres
-   supuestos. Se enlaza automáticamente mediante `PUBLIC_BACKEND_HOST` y
-   `RENDER_EXTERNAL_HOSTNAME`. Si se renombra un servicio, actualizar las referencias
-   y sincronizar el Blueprint.
+5. Render pedirá `BACKEND_HOST` para `centro-salud-web` (`sync: false`). Escribir
+   el hostname público del backend sin `https://`, normalmente
+   `centro-salud-api.onrender.com`. Render no permite encadenar referencias a
+   `RENDER_EXTERNAL_HOSTNAME`, por eso no se enlaza automáticamente. Tras crear los
+   servicios, comparar con el hostname real que muestra `centro-salud-api`; si Render
+   asignó un sufijo, corregir `BACKEND_HOST` en Environment y redesplegar el frontend.
 6. Abrir la URL `https://...onrender.com` del frontend; crear el ADM como se indica
    abajo y completar la verificación. Guardar ambas URL públicas y el SHA en la
    evidencia del curso, sin capturas de variables secretas.
@@ -75,8 +76,7 @@ las credenciales no se consumen como argumentos de build.
 | Backend | `JAVA_TOOL_OPTIONS` | Heap máximo 50 %, SerialGC, un procesador activo y stack de 512 KiB. |
 | Backend | `SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE` | 5 conexiones para limitar consumo. |
 | Backend | `SERVER_TOMCAT_THREADS_MAX` | 20 hilos para limitar stacks y concurrencia en Free. |
-| Backend | `PUBLIC_BACKEND_HOST` | Autorreferencia a `RENDER_EXTERNAL_HOSTNAME`. |
-| Frontend | `BACKEND_SCHEME`, `BACKEND_HOST` | `https` y referencia al hostname público anterior. |
+| Frontend | `BACKEND_SCHEME`, `BACKEND_HOST` | `https` y hostname público del backend, introducido manualmente (`sync: false`). |
 | Frontend | `PORT` | Render la proporciona; la plantilla Nginx usa 80 por defecto fuera de Render. |
 | Solo máquina local | `DATABASE_URL`, `ADMIN_IDENTIFIER`, `ADMIN_PASSWORD` | Entrada temporal para bootstrap; no agregarlas al frontend ni al Blueprint. |
 
