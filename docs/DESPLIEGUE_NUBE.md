@@ -222,6 +222,13 @@ gracia de 14 días si no se actualiza; no tiene backups gestionados. Programar l
 exposición antes de caducar y conservar solo datos ficticios. No es una instalación
 productiva de salud. [Restricciones Free](https://render.com/docs/free).
 
+Free no ofrece zero-downtime deploys: durante el cambio de instancia la API responde
+502. Observado el 2 de diciembre de 2026, cuando un push que solo cambiaba
+`infra/demo/` redesplegó el backend en plena carga de datos. Por eso cada servicio
+declara `buildFilter` (`backend/**` o `frontend/**`): los cambios de documentación,
+infraestructura de demo o `render.yaml` no redespliegan. **No hacer push de código
+de backend/frontend el día de la exposición.**
+
 El canal público Nginx→API consume tráfico saliente y puede sufrir arranques fríos
 independientes. Revisar cuotas de builds, transferencia y memoria. Las credenciales
 únicas de BD, la falta de redundancia y la necesidad de probar concurrencia siguen

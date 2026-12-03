@@ -18,6 +18,10 @@ services:
     region: oregon
     dockerContext: ./backend
     dockerfilePath: ./backend/Dockerfile
+    # Free no tiene zero downtime: solo redesplegar cuando cambia el código del backend.
+    buildFilter:
+      paths:
+        - backend/**
     healthCheckPath: /actuator/health
     envVars:
       - key: OTEL_EXPORTER_OTLP_ENDPOINT
@@ -72,6 +76,9 @@ services:
     region: oregon
     dockerContext: ./frontend
     dockerfilePath: ./frontend/Dockerfile
+    buildFilter:
+      paths:
+        - frontend/**
     healthCheckPath: /health
     envVars:
       - key: BACKEND_SCHEME
