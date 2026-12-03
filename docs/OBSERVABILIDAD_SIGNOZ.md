@@ -2,15 +2,15 @@
 
 Instrumentación del backend para seguir RF-13 (reserva) y RF-21 (pago), con apoyo
 al diagnóstico de RNF-04/RNF-09. No reemplaza auditoría RF-28, pruebas de carga,
-concurrencia ni recuperación. No se ha desplegado esta versión ni conectado una
-cuenta real de SigNoz desde esta tarea: la demostración Cloud queda pendiente de
-configurar los secretos en Render y seguir el guion inferior.
+concurrencia ni recuperación. El usuario confirmó la recepción real en SigNoz Cloud tras el despliegue inicial.
+El ajuste A descrito abajo aún debe redesplegarse y comprobarse allí; esta tarea
+no accedió a la cuenta Cloud ni creó capturas de esa validación.
 
 ## Arquitectura y elección
 
 ```mermaid
 flowchart LR
-    N[Nginx / mismo origen] --> H[Spring MVC: span HTTP]
+    N[Nginx / mismo origen] --> H[Spring MVC: método y plantilla HTTP]
     H --> F[TelemetriaFlujos: reserva o pago]
     F --> U[ProgramarCita / CajaIntegrada → RegistrarPago]
     U --> P[(PostgreSQL)]
@@ -56,7 +56,7 @@ logs genéricos que podrían contener datos de excepciones.
 
 | Señal | Datos conservados |
 |---|---|
-| Trazas HTTP | Nombre fijo `http.server.requests`, trace/span/parent, timestamps/duración y resultado técnico categórico. No se conserva ruta ni URL. |
+| Trazas HTTP | Nombre `<MÉTODO> <plantilla>`, `http.request.method`, `http.route`, trace/span/parent, timestamps/duración y resultado técnico categórico. Sin URL real ni query. |
 | Reserva | Span `cita.programar`; `resultado`, `tipo_rechazo`, `modalidad` categórica en éxito. |
 | Pago | Span `pago.registrar`; `resultado`, `tipo_rechazo`, `medio_pago` del enum vigente. |
 | Recursos | `service.name=centro-salud-api`, `deployment.environment=render`. No añadir información de usuarios a variables de recurso. |
@@ -70,6 +70,7 @@ no se envía; se deriva únicamente `con_cargo`/`sin_cargo` de la condición eco
 sin exportar el importe. El medio admite EFECTIVO/TARJETA/TRANSFERENCIA/OTRO o
 `desconocido` si falta. Una reserva rechazada no publica modalidad libre.
 
+Además de método/plantilla HTTP, se conservan solo las categorías anteriores.
 Se eliminan todos los demás atributos de spans, nombres arbitrarios, eventos,
 enlaces y descripciones de estado: **sin nombres, documentos, IDs de pacientes u
 otros registros de negocio, importes, referencias de pago, cookies, Authorization,
@@ -177,7 +178,8 @@ Usar exclusivamente datos ficticios y preparar disponibilidad futura válida.
 3. Con CAJ y sesión abierta registrar un pago válido. Buscar `pago.registrar`,
    `resultado = exito`, `medio_pago = EFECTIVO` (o el utilizado). Revisar padre/hijo,
    duración y línea de consola correlacionada. El span cubre `CajaIntegrada` y
-   `RegistrarPago`; no hay un span SQL independiente que pueda mostrarse.
+   `RegistrarPago`; no hay un span SQL independiente que pueda mostrarse. El padre HTTP indica ahora
+   método y plantilla, nunca identificadores concretos.
 4. Provocar un sobrepago, o una segunda reserva solapada. Buscar
    `resultado = rechazo_negocio`, `tipo_rechazo = sobrepago` o `conflicto_horario`.
    El span de flujo debe quedar `UNSET`, no rojo por error técnico; el rechazo
@@ -206,7 +208,8 @@ Filtros útiles en el Query Builder de Traces: nombre `cita.programar` o
 `pago.registrar`; atributo `resultado` igual a cada categoría; `tipo_rechazo`;
 `medio_pago`; Trace ID exacto para seguir una operación. Para errores inesperados,
 filtrar estado ERROR y `resultado = error_inesperado`. No buscar por una ruta con
-UUID: se elimina deliberadamente. Los logs están en Render, **no** en Logs Explorer
+UUID: se elimina deliberadamente. Se puede filtrar por `http.request.method = POST`
+y `http.route = /api/billing/pagos` o la plantilla `/api/citas/{id}`. Los logs están en Render, **no** en Logs Explorer
 de SigNoz; la correlación cruzada es manual por trace ID.
 
 Guardar en `docs/evidencias/signoz/` cuando se realice la demo Cloud:
@@ -219,7 +222,7 @@ Guardar en `docs/evidencias/signoz/` cuando se realice la demo Cloud:
 - `06-continuidad`: respuesta y persistencia durante interrupción, estado de salud
   y posterior reanudación de envío. Redactar secretos antes de capturar.
 
-Estas capturas todavía no existen; no se simula evidencia de una cuenta Cloud.
+Esta tarea no añade capturas Cloud; guardar las capturas reales al ejecutar el guion.
 
 ## Verificación y medición local
 
@@ -261,8 +264,67 @@ la reducción aparente a una optimización ni se garantiza ausencia de OOM. Fren
 a la referencia, la medición activa supone unos **+20 MiB (~6,6 %)** y −2 s de
 arranque; esa diferencia temporal no demuestra una mejora de rendimiento.
 
-Continúan pendientes la demo/capturas Cloud, carga sostenida, granularidad SQL y
-logs centralizados. Free tiene arranque frío y CPU limitada; habilitar observabilidad
+La recepción Cloud inicial fue confirmada por el usuario. Quedan por validar allí
+el ajuste A y su evidencia; también siguen pendientes carga sostenida, granularidad
+SQL y logs centralizados. Free tiene arranque frío y CPU limitada; habilitar observabilidad
 no implica cumplir el p95 de RNF-04 ni validar recuperación de RNF-09. Revisar
 cuotas de ingestión, pérdida de spans y memoria bajo uso real antes de aumentar
 instrumentación. No se hizo commit ni push.
+
+
+## Ajuste A tras la recepción Cloud
+
+Se excluye `/actuator` y todo `/actuator/**` mediante `ObservationPredicate`,
+antes de iniciar la observación HTTP. Se descuenta el `contextPath` de la aplicación
+para que la misma regla funcione con prefijos. Estas consultas no generan spans
+**ni timers HTTP**, aunque Render continúe consultando la salud cada ~5 s. El
+endpoint de salud y la comprobación de disponibilidad siguen funcionando.
+
+La convención HTTP obtiene únicamente `ServerRequestObservationContext.getPathPattern()`,
+que Spring completa al seleccionar el handler. No usa el URI del request como
+fallback: `/api/citas/123...?...` se representa como `/api/citas/{id}`. Una ruta
+sin plantilla, UNKNOWN o con respuesta 404 produce `desconocida`; query/fragmentos
+no se admiten como plantilla. Se deja de crear incluso el atributo de alta
+cardinalidad `http.url` en la convención. El exportador acepta las claves semánticas
+`http.request.method` (solo GET/POST/PUT/PATCH/DELETE) y `http.route`; nombra el span
+con ambos valores. Para otros métodos omite el atributo y usa `desconocido` en el
+nombre. Las observaciones de negocio conservan sus nombres y categorías.
+Las métricas HTTP siguen agregadas, sin etiquetas de ruta.
+[Convenciones HTTP de Spring](https://docs.spring.io/spring-framework/reference/integration/observability.html).
+
+### Evaluación de JDBC sin agente
+
+Se revisaron la referencia actual **2.3.1** de Datasource Micrometer y las notas
+de compatibilidad: la línea 2.x está dirigida a Spring Boot 4; no requiere agente.
+Boot 4.1 remite a este proyecto separado para instrumentar JDBC.
+[Compatibilidad Boot 4](https://github.com/jdbc-observations/datasource-micrometer/wiki/v1.3-and-v2.1-Release-Notes),
+[soporte JDBC de Boot](https://docs.spring.io/spring-boot/4.1/reference/actuator/observability.html).
+
+No se añade en este ajuste: introduce un proxy sobre `DataSource` y observa por
+defecto conexiones, consultas, claves generadas y lectura de resultados. Sus spans
+pueden incluir SQL y claves; desactivar parámetros no elimina todo ese contenido.
+Limitarlo a `QUERY`, establecer una convención sin SQL y mantener `db.query`
+exigiría revisar el proxy, los handlers y los recorridos JPA/JDBC/transaccionales,
+además de comprobar su coste y volumen en Free. Es un riesgo adicional de privacidad
+e integración para esta tarea corta, por lo que se conserva solo Hikari y duración
+de los flujos. **No se midió su incremento de RAM ni se afirma que supere 15 MiB**;
+la decisión se basa en ese riesgo, no en una cifra inventada. No cambia el POM ni
+se habilitan observaciones JDBC.
+[Referencia oficial Datasource Micrometer](https://jdbc-observations.github.io/datasource-micrometer/docs/current/docs/html/).
+
+### Verificación del ajuste
+
+`./mvnw spotless:apply` y `./mvnw verify`: **BUILD SUCCESS**, 275 pruebas
+contabilizadas, 157 ejecutadas, 118 omitidas por las condiciones PostgreSQL
+existentes; cero errores y fallos. Las pruebas HTTP sin BD usan Spring MVC real
+con su filtro de observación y exportador en memoria: comprueban plantilla frente
+a UUID real, query descartada, 404/UNKNOWN, métodos permitidos y cero inicios de
+observación/cero spans en Actuator, incluso con `contextPath`. Se mantiene la
+prueba de continuidad ante receptor sin respuesta.
+
+Tras desplegar, abrir las columnas de SigNoz basadas en `http.request.method` y
+`http.route`, ejecutar una ruta con ID y comprobar su plantilla. En un rango nuevo
+sin tráfico de usuarios no deben aparecer spans por las sondas de Render; las
+trazas anteriores no se borran. Las mediciones de RAM/arranque de la tabla superior
+son históricas de T-05 inicial: no se repitieron para este ajuste sin dependencias
+nuevas. No se hizo commit.

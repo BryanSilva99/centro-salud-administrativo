@@ -126,7 +126,7 @@ class TelemetriaFlujosTest {
       for (var span : recording.spans) {
         assertEquals(parent.getSpanContext().getTraceId(), span.getTraceId());
         assertFalse(span.getAttributes().toString().contains(SENSIBLE));
-        if (!span.getName().equals("http.server.requests")) {
+        if (Set.of("cita.programar", "pago.registrar").contains(span.getName())) {
           assertEquals(parent.getSpanContext().getSpanId(), span.getParentSpanId());
           assertEquals("exito", span.getAttributes().get(AttributeKey.stringKey("resultado")));
           assertTrue(span.getEndEpochNanos() > span.getStartEpochNanos());
@@ -227,8 +227,11 @@ class TelemetriaFlujosTest {
       span.setStatus(StatusCode.ERROR, SENSIBLE);
       span.end();
       var exported = recording.spans.getFirst();
-      assertEquals("http.server.requests", exported.getName());
-      assertTrue(exported.getAttributes().isEmpty());
+      assertEquals("desconocido desconocida", exported.getName());
+      assertEquals(
+          io.opentelemetry.api.common.Attributes.of(
+              AttributeKey.stringKey("http.route"), "desconocida"),
+          exported.getAttributes());
       assertTrue(exported.getEvents().isEmpty());
       assertTrue(exported.getLinks().isEmpty());
       assertEquals("", exported.getStatus().getDescription());

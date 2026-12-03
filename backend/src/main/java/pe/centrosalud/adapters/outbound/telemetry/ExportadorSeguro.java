@@ -41,6 +41,18 @@ public final class ExportadorSeguro implements SpanExporter {
     return VALORES.getOrDefault(key, Set.of()).contains(value);
   }
 
+  public static boolean metodoHttpPermitido(String method) {
+    return method != null && Set.of("GET", "POST", "PUT", "PATCH", "DELETE").contains(method);
+  }
+
+  public static String plantillaHttpSegura(String pattern) {
+    if (pattern == null
+        || !pattern.startsWith("/")
+        || pattern.contains("?")
+        || pattern.contains("#")) return "desconocida";
+    return pattern;
+  }
+
   @Override
   public CompletableResultCode export(Collection<SpanData> spans) {
     return delegate.export(spans.stream().map(ExportadorSeguro::limpiar).toList());
@@ -68,12 +80,20 @@ public final class ExportadorSeguro implements SpanExporter {
               ? "permisos"
               : status.startsWith("4") ? "validacion" : "ninguno");
     }
+    String name;
+    if (Set.of("cita.programar", "pago.registrar").contains(original.getName())) {
+      name = original.getName();
+    } else {
+      // Estas claves solo las aporta la convención basada en la plantilla del handler de Spring.
+      // No aceptar http.url, URI real ni el nombre anterior del span como fuente de ruta.
+      String method = original.getAttributes().get(AttributeKey.stringKey("http.request.method"));
+      String route =
+          plantillaHttpSegura(original.getAttributes().get(AttributeKey.stringKey("http.route")));
+      if (metodoHttpPermitido(method)) attributes.put("http.request.method", method);
+      attributes.put("http.route", route);
+      name = (metodoHttpPermitido(method) ? method : "desconocido") + " " + route;
+    }
     var safe = attributes.build();
-    String name =
-        switch (original.getName()) {
-          case "cita.programar", "pago.registrar" -> original.getName();
-          default -> "http.server.requests";
-        };
     return new DelegatingSpanData(original) {
       @Override
       public String getName() {

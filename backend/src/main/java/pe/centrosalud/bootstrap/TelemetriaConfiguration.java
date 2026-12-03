@@ -1,5 +1,6 @@
 package pe.centrosalud.bootstrap;
 
+import io.micrometer.common.KeyValues;
 import io.micrometer.core.instrument.Meter;
 import io.micrometer.core.instrument.Tag;
 import io.micrometer.core.instrument.config.MeterFilter;
@@ -14,6 +15,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.server.observation.DefaultServerRequestObservationConvention;
+import org.springframework.http.server.observation.ServerRequestObservationContext;
+import org.springframework.http.server.observation.ServerRequestObservationConvention;
 import pe.centrosalud.adapters.outbound.telemetry.ExportadorSeguro;
 
 @Configuration(proxyBeanMethods = false)
@@ -41,11 +45,40 @@ public class TelemetriaConfiguration {
 
   @Bean
   ObservationPredicate observacionesNecesarias() {
-    // Evitar spans de seguridad/repositorios con nombres o contextos innecesarios.
-    return (name, context) ->
-        name.equals("http.server.requests")
-            || name.equals("cita.programar")
-            || name.equals("pago.registrar");
+    return (name, context) -> {
+      if (name.equals("http.server.requests")) {
+        if (!(context instanceof ServerRequestObservationContext http)) return false;
+        var request = http.getCarrier();
+        String path = request.getRequestURI().substring(request.getContextPath().length());
+        // Se evalúa antes de iniciar la observación: no genera spans ni métricas de sondas.
+        return !path.equals("/actuator") && !path.startsWith("/actuator/");
+      }
+      return name.equals("cita.programar") || name.equals("pago.registrar");
+    };
+  }
+
+  @Bean
+  ServerRequestObservationConvention convencionHttpSegura() {
+    return new DefaultServerRequestObservationConvention() {
+      @Override
+      public KeyValues getLowCardinalityKeyValues(ServerRequestObservationContext context) {
+        var values = super.getLowCardinalityKeyValues(context);
+        String method = context.getCarrier().getMethod();
+        if (ExportadorSeguro.metodoHttpPermitido(method))
+          values = values.and("http.request.method", method);
+        // Spring completa pathPattern al resolver el handler; nunca usar requestURI como fallback.
+        String pattern =
+            context.getResponse() != null && context.getResponse().getStatus() == 404
+                ? null
+                : context.getPathPattern();
+        return values.and("http.route", ExportadorSeguro.plantillaHttpSegura(pattern));
+      }
+
+      @Override
+      public KeyValues getHighCardinalityKeyValues(ServerRequestObservationContext context) {
+        return KeyValues.empty();
+      }
+    };
   }
 
   @Bean
