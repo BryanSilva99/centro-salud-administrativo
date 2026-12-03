@@ -210,11 +210,11 @@ async function preparar(config) {
       const turnos = await adm.get(path);
       for (let d = 0; d < dias; d++) {
         const fecha = sumarDias(config.fecha, d);
-        const cubre = turnos.find(t => t.activo && t.fecha === fecha && t.tipo === 'DISPONIBLE' && t.horaInicio.slice(0, 5) <= '08:00' && t.horaFin.slice(0, 5) >= '13:00');
+        const cubre = turnos.find(t => t.activo && t.fecha === fecha && t.tipo === 'DISPONIBLE' && t.horaInicio.slice(0, 5) <= '08:00' && t.horaFin.slice(0, 5) >= '21:00');
         if (cubre) contar('turnos', 'reutilizados');
         else {
-          exigir(!turnos.some(t => t.activo && t.fecha === fecha && t.horaInicio.slice(0, 5) < '13:00' && t.horaFin.slice(0, 5) > '08:00'), `Turno incompatible de ${tipo} en ${fecha}; no se reemplaza.`);
-          turnos.push(await adm.escribir('POST', path, { fecha, horaInicio: '08:00', horaFin: '13:00', tipo: 'DISPONIBLE' }, [201]));
+          exigir(!turnos.some(t => t.activo && t.fecha === fecha && t.horaInicio.slice(0, 5) < '21:00' && t.horaFin.slice(0, 5) > '08:00'), `Turno incompatible de ${tipo} en ${fecha}; no se reemplaza.`);
+          turnos.push(await adm.escribir('POST', path, { fecha, horaInicio: '08:00', horaFin: '21:00', tipo: 'DISPONIBLE' }, [201]));
           contar('turnos', 'creados');
         }
       }
@@ -231,13 +231,14 @@ async function preparar(config) {
       p => exigir(p.nombres === nombre && p.apellidos === 'DEMOSTRACION NO REAL', `Colisión con el documento sintético ${documento}; no se reutiliza una persona ajena.`)));
   }
   const agenda = await rec.get(`/api/citas/agenda?fecha=${config.fecha}`);
+  // Exposición a partir de las 18:00 (Lima): mañana = historial atendido; tarde = operación en vivo.
   const plan = [
     { paciente: 0, pro: 0, servicio: 0, hora: '09:00', modo: 'Particular', pago: '15.00', atender: true },
     { paciente: 1, pro: 1, servicio: 1, hora: '09:30', modo: 'Particular', pago: '60.00', atender: true },
-    { paciente: 2, pro: 0, servicio: 0, hora: '10:00', modo: 'Particular', llegada: true, pendiente: true },
-    { paciente: 3, pro: 1, servicio: 2, hora: '10:30', modo: 'Particular' },
-    { paciente: 4, pro: 0, servicio: 0, hora: '11:00', modo: 'Gratuita' },
-    { paciente: 5, pro: 1, servicio: 1, hora: '11:30', modo: 'Particular' },
+    { paciente: 2, pro: 0, servicio: 0, hora: '17:30', modo: 'Particular', llegada: true, pendiente: true },
+    { paciente: 3, pro: 1, servicio: 2, hora: '18:00', modo: 'Particular' },
+    { paciente: 4, pro: 0, servicio: 0, hora: '18:30', modo: 'Gratuita' },
+    { paciente: 5, pro: 1, servicio: 1, hora: '19:00', modo: 'Particular' },
   ];
   for (const item of plan) {
     const paciente = pacientes[item.paciente];
@@ -329,7 +330,7 @@ async function preparar(config) {
     if (item.cargo) console.log(`  Cargo ${item.cargo.id}; saldo S/${Number(item.saldo.saldoPendiente).toFixed(2)}.`);
   }
   for (const aviso of avisos) console.log(`AVISO: ${aviso}`);
-  const libre = '10:30';
+  const libre = '19:00';
   const candidatos = await rec.get(`/api/citas/disponibilidad?${new URLSearchParams({ fecha: config.fecha, pacienteId: pacientes[6].id, profesionalId: fichas[0].id, servicioId: servicios[0].id, consultorioId: consultorios[0].id })}`);
   const disponible = candidatos.find(h => new Date(h.inicio).getTime() === Date.parse(`${config.fecha}T${libre}:00-05:00`)) ?? candidatos[0];
   console.log('\nGuion:');

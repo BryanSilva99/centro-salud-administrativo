@@ -72,7 +72,7 @@ ni secretos en errores; sí informa método/ruta y estado HTTP.
 | Cuentas | `recepcion.demo` REC, `caja.demo` CAJ, `dra.demo` PRO, `dr2.demo` PRO, `admin2.demo` ADM. Todas usan `DEMO_PASSWORD`; el resumen no la muestra. |
 | Servicios | DEMO Medicina general S/40, DEMO Pediatría S/60 y DEMO Control S/20, cada uno de 30 minutos con modalidad Particular y Gratuita. |
 | Recursos | DEMO-C1 y DEMO-C2; dos fichas Profesionales Ficticios DEMO, compatibles con los tres servicios y vinculadas a sus cuentas PRO. |
-| Turnos | 08:00–13:00, desde `DEMO_FECHA` hasta el domingo de esa misma semana, para ambos profesionales y consultorios. Si se elige lunes, son 28 turnos. |
+| Turnos | 08:00–21:00 (la exposición es a partir de las 18:00), desde `DEMO_FECHA` hasta el domingo de esa misma semana, para ambos profesionales y consultorios. Si se elige lunes, son 28 turnos. |
 | Pacientes | Diez fichas `Paciente Ficticio 01` a `10`, apellidos `DEMOSTRACION NO REAL`, fecha de nacimiento sintética, sin teléfono ni correo. |
 | Caja | Una caja abierta de `caja.demo`, fondo S/100, un pago parcial S/15 y otro completo S/60; se conserva una caja abierta existente si ya la tiene. |
 
@@ -82,19 +82,20 @@ no DNI aleatorios ni datos obtenidos de personas o padrones. El backend valida
 formato, no identidad. Si un documento ya corresponde a una ficha con otros
 nombres, el cargador se detiene: no la sobrescribe ni la incorpora a la demo.
 
-Agenda inicial en `DEMO_FECHA`, con todos los intervalos de 30 minutos:
+Agenda inicial en `DEMO_FECHA`, con todos los intervalos de 30 minutos. La mañana queda
+como historial ya atendido; la tarde coincide con la exposición (18:00) para operar en vivo:
 
 | Paciente ficticio | Hora | Profesional / consultorio | Servicio | Estado previsto el día de la demo | Saldo inicial |
 |---|---|---|---|---|---:|
 | 01 | 09:00 | dra.demo / DEMO-C1 | Medicina Particular | ATENDIDA | S/25 |
 | 02 | 09:30 | dr2.demo / DEMO-C2 | Pediatría Particular | ATENDIDA | S/0 |
-| 03 | 10:00 | dra.demo / DEMO-C1 | Medicina Particular | EN_ESPERA | S/40 |
-| 04 | 10:30 | dr2.demo / DEMO-C2 | Control Particular | PROGRAMADA | Sin cargo generado |
-| 05 | 11:00 | dra.demo / DEMO-C1 | Medicina Gratuita | PROGRAMADA | Sin cargo generado |
-| 06 | 11:30 | dr2.demo / DEMO-C2 | Pediatría Particular | PROGRAMADA | Sin cargo generado |
+| 03 | 17:30 | dra.demo / DEMO-C1 | Medicina Particular | EN_ESPERA | S/40 |
+| 04 | 18:00 | dr2.demo / DEMO-C2 | Control Particular | PROGRAMADA | Sin cargo generado |
+| 05 | 18:30 | dra.demo / DEMO-C1 | Medicina Gratuita | PROGRAMADA | Sin cargo generado |
+| 06 | 19:00 | dr2.demo / DEMO-C2 | Pediatría Particular | PROGRAMADA | Sin cargo generado |
 
 Los pacientes 07–10 quedan libres. El hueco previsto para reservar en vivo es
-**10:30, Profesional DEMO 1, DEMO-C1, Medicina Particular, paciente 07**. Al final
+**19:00, Profesional DEMO 1, DEMO-C1, Medicina Particular, paciente 07**. Al final
 se consulta la disponibilidad real por HTTP: si ese hueco ya se ocupó, el resumen
 propone otro; si no hay ninguno futuro, lo indica sin prometer una reserva válida.
 Los IDs de citas/cargos y saldos impresos permiten localizarlos sin consultar SQL.
