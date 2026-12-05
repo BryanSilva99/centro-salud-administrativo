@@ -1,8 +1,8 @@
 # Matriz de tendencias vs. requerimientos
 
-Versión 1.0 · 6 de octubre de 2026.
+Versión 2.0 · 5 de diciembre de 2026 (diseño: 6 de octubre de 2026).
 
-**Estado:** selección confirmada y matriz de diseño completada. La aplicación y las evidencias descritas están pendientes de implementación y verificación.
+**Estado:** las seis tendencias están implementadas y verificadas. Los resultados reales de cada evidencia están en [Evidencias de las tendencias](08_EVIDENCIAS_TENDENCIAS.md) y la arquitectura resultante en el [ADD final](07_ADD_FINAL.md). Las secciones 3 a 5 conservan el diseño original como referencia.
 
 Base: [Descripción del proyecto](01_CONTEXTO_Y_PROBLEMA.md), [requerimientos](02_REQUERIMIENTOS_DEL_SISTEMA.md) y [evaluación de alternativas](03_EVALUACION_DE_TENDENCIAS.md).
 
@@ -104,21 +104,19 @@ Desde React: registrar paciente, reservar, reprogramar, registrar llegada, inici
 
 ## 6. Seguimiento de implementación
 
-| Evidencia | Diseño definido | Implementación | Verificación | Entrega prevista |
+| Evidencia | Diseño | Implementación | Verificación | Resultado y ubicación |
 |---|---|---|---|---|
-| EV-01 / T-01 | Sí | Pendiente | Pendiente | P8 |
-| EV-02 / T-02 | Sí | Pendiente | Pendiente | P8 |
-| EV-03 / T-03 | Sí | Pendiente para tareas de código | Pendiente | P8 |
-| EV-04 / T-04 | Sí | Pendiente | Pendiente | P8 |
-| EV-05 / T-05 | Sí | Pendiente | Pendiente | P8 |
-| EV-06 / T-06 | Sí | Pendiente | Pendiente | P8 |
+| EV-01 / T-01 | Sí | Sí | Sí | Siete casos de acceso permitido/denegado en pruebas HTTP con PostgreSQL; cookie segura y BD sin acceso externo en Render. [EV-01](08_EVIDENCIAS_TENDENCIAS.md#ev-01--zero-trust-architecture) |
+| EV-02 / T-02 | Sí | Sí | Sí | PIT 98,98 % (98 mutantes) y 98,55 % (138 mutantes). [MUTATION_TESTING](MUTATION_TESTING.md) |
+| EV-03 / T-03 | Sí | Sí | Sí | Siete tareas de código con Codex, revisión y correcciones registradas. [EV-03](08_EVIDENCIAS_TENDENCIAS.md#ev-03--desarrollo-asistido-con-openai-codex) |
+| EV-04 / T-04 | Sí | Sí | Parcial | Axe en Chromium: *serious* 26 → 0 en 26 estados. Pendiente: Firefox y checklist manual completa. [ACCESIBILIDAD_AXE](ACCESIBILIDAD_AXE.md) |
+| EV-05 / T-05 | Sí | Sí | Sí | Trazas `cita.programar` / `pago.registrar` en SigNoz Cloud sin datos personales. [OBSERVABILIDAD_SIGNOZ](OBSERVABILIDAD_SIGNOZ.md) |
+| EV-06 / T-06 | Sí | Sí | Sí | Flujo completo en https://centro-salud-web.onrender.com y pruebas de interfaz. [EV-06](08_EVIDENCIAS_TENDENCIAS.md#ev-06--react) |
 
-Para cerrar una fila, se adjuntarán la versión de código evaluada, entorno, procedimiento, resultados y limitaciones. No basta con una captura de instalación. Para F16 se ampliarán las verificaciones a las funciones adicionales y se incorporarán correcciones de la revisión parcial.
-
-Las seis tendencias deben aportar evidencia en P8, conforme a la meta del proyecto. No se atribuye esta distribución concreta de pruebas a una exigencia textual de la rúbrica.
+Desviaciones respecto al diseño: EV-01 usa una sola credencial de BD (limitación del plan Free); EV-05 no instrumenta JDBC por privacidad; EV-04 no incluye Firefox. Todas están justificadas en sus documentos.
 
 ## 7. Referencias y decisiones pendientes de arquitectura
 
 La [evaluación](03_EVALUACION_DE_TENDENCIAS.md) conserva las alternativas comparadas. Fuentes de detalle: [Mutation testing](https://www.thoughtworks.com/radar/techniques/mutation-testing), [Axe-core](https://github.com/dequelabs/axe-core), [PIT](https://pitest.org/) y [SigNoz](https://www.thoughtworks.com/radar/platforms/signoz).
 
-El ADD deberá concretar autenticación, límites de confianza, persistencia transaccional, instrumentación, estructura de componentes React y entorno de ejecución de pruebas. Estas decisiones no requieren nuevas funcionalidades de negocio para justificar las tendencias seleccionadas.
+El [ADD final](07_ADD_FINAL.md) concreta autenticación, límites de confianza, persistencia transaccional, instrumentación, estructura de componentes React y entorno de ejecución. Estas decisiones no requieren nuevas funcionalidades de negocio para justificar las tendencias seleccionadas.

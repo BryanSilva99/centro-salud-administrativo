@@ -1,6 +1,6 @@
 # Decisiones vigentes del proyecto
 
-Actualización: 8 de octubre de 2026. Selección acordada y primera iteración ADD consolidada; implementación pendiente.
+Actualización: 5 de diciembre de 2026. Sistema implementado y desplegado en Render; seis tendencias verificadas ([evidencias](08_EVIDENCIAS_TENDENCIAS.md)). Arquitectura vigente: [ADD final](07_ADD_FINAL.md). Las secciones siguientes conservan el registro histórico.
 
 ## Alcance y roles
 
@@ -43,3 +43,13 @@ La primera iteración está cerrada a nivel de diseño, no de validación. La si
 ## Stack confirmado el 8 de octubre de 2026
 
 El usuario eligió Java con Spring Boot para el backend y React para el frontend. Se conservan PostgreSQL, SigNoz y la arquitectura hexagonal de monolito modular. PIT queda como candidato para ejecutar Mutation testing sobre Java; las seis tendencias no cambian. El estado autorizado es solo estructura: no implementar funcionalidades. Los PDF e imágenes anteriores deben actualizarse antes de presentarlos; la documentación Markdown refleja la elección vigente.
+
+
+## Decisiones de la etapa final (2 al 5 de diciembre de 2026)
+
+- **Funcionalidades congeladas (2/12):** los RF pendientes (RF-03, RF-06, RF-11, RF-26, RF-28, RF-29 y partes de RF-12/RF-22/RF-27) se presentan como trabajo futuro; el esfuerzo se dirige a tendencias, nube y entregables.
+- **Nube obligatoria:** se eligió Render Free con Blueprint (DA-10 a DA-13 del ADD final).
+- **Rama única:** se trabaja sobre `main`; la rama `integracion-completa` se descartó porque eliminaba la infraestructura Docker y pruebas.
+- **Mutation testing con PIT** ejecutado aparte de `verify`; **Axe** en dos niveles (jsdom y navegador real).
+- **SigNoz Cloud** con OpenTelemetry nativo de Spring Boot 4.1, sin agente Java, y lista cerrada de atributos.
+- **Datos de demostración** solo ficticios, cargados por la API con un script idempotente.

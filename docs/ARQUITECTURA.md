@@ -1,8 +1,8 @@
 # Arquitectura vigente
 
-Estado: primera iteración de diseño consolidada, 8 de octubre de 2026; implementación y validación pendientes. La modalidad individual o en equipo está por definir.
+Estado: implementada y desplegada en Render, 5 de diciembre de 2026.
 
-Este documento resume la arquitectura. La justificación, los contratos, los escenarios medibles y la evaluación de cobertura se encuentran en [ADD — Primera iteración](05_ADD_ITERACION_1.md), que es la referencia detallada vigente.
+Este documento resume la arquitectura. La referencia vigente es el [ADD final](07_ADD_FINAL.md): decisiones concretadas, vistas de despliegue y módulos y evaluación de escenarios. El [ADD — Primera iteración](05_ADD_ITERACION_1.md) conserva drivers, escenarios y justificación inicial.
 
 ## Contexto C4
 
@@ -16,11 +16,13 @@ Este documento resume la arquitectura. La justificación, los contratos, los esc
 
 ```mermaid
 flowchart LR
-    U[Recepción / Caja / Profesional / Administrador] --> W[Aplicación web: React JS]
-    W -->|API REST sobre HTTPS| A[Backend API: Spring Boot]
-    A -->|Lee y persiste| D[(PostgreSQL)]
-    A -->|Métricas, logs y trazas| O[SigNoz]
+    U[Recepción / Caja / Profesional / Administrador] -->|HTTPS| W[centro-salud-web: nginx + React 19]
+    W -->|/api/* proxy HTTPS| A[centro-salud-api: Spring Boot 4.1]
+    A -->|JDBC, red privada| D[(centro-salud-db: PostgreSQL 17)]
+    A -.->|OTLP: trazas y métricas filtradas| O[SigNoz Cloud]
 ```
+
+Los tres contenedores corren en Render (plan Free, Oregon), definidos en `render.yaml`. La base de datos no admite conexiones externas.
 
 La interfaz React reemplaza a Flutter. Se elimina la CLI administrativa. Las funciones de administración del negocio se realizan desde la web mediante operaciones autorizadas de la API.
 
@@ -36,7 +38,7 @@ flowchart LR
 
 El dominio contiene entidades, estados y reglas; no depende de frameworks ni de la base de datos. Los casos de uso coordinan reglas, autorización y persistencia mediante puertos. Los adaptadores implementan la conexión con PostgreSQL, identidad y SigNoz.
 
-Módulos funcionales: pacientes, profesionales, servicios, consultorios, citas, admisión y flujo de atención, identidad y acceso, caja, reportes y auditoría. El backend se organiza como un monolito modular con arquitectura hexagonal, según DA-01 y DA-02 del ADD.
+Módulos implementados: `identity`, `administration` (pacientes, profesionales, servicios, consultorios, turnos), `appointments` (citas, admisión, atención, dashboard) y `billing` (caja). `audit` y `reporting` quedan reservados para trabajo futuro. El backend se organiza como un monolito modular con arquitectura hexagonal, según DA-01 y DA-02 del ADD.
 
 ## Aspectos transversales
 
