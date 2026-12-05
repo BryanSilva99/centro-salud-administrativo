@@ -55,11 +55,11 @@ describe('Administración de roles', () => {
     install(() => response(200, cuenta));
     const props = { onRefresh: vi.fn(), onExit: vi.fn() };
     const { rerender } = render(<SessionView cuenta={admin as Cuenta} {...props} />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Administrar roles' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Usuarios y roles' }));
     expect(await screen.findByRole('heading', { name: 'Administrar roles' })).toBeVisible();
     rerender(<SessionView cuenta={{ ...admin, roles: ['REC'], permisos: [] } as Cuenta} {...props} />);
     expect(screen.queryByRole('heading', { name: 'Administrar roles' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Administrar roles' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Usuarios y roles' })).not.toBeInTheDocument();
   });
   it('mantiene etiquetas y estructura accesibles', async () => {
     install(() => response(200, cuenta));
@@ -99,7 +99,7 @@ describe('Administración de roles', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Registrar paciente' }));
     expect(screen.getByRole('form', { name: 'Registrar paciente' })).toBeVisible();
     expect(within(screen.getByRole('navigation', { name: 'Navegación principal' })).getByRole('button', { name: 'Registrar paciente' })).toHaveAttribute('aria-current', 'page');
-    fireEvent.click(screen.getByRole('button', { name: 'Administrar roles' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Usuarios y roles' }));
     expect(await screen.findByRole('heading', { name: 'Administrar roles' })).toBeVisible();
     expect(screen.queryByRole('form', { name: 'Registrar paciente' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Inicio' }));

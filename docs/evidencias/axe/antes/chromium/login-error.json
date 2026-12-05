@@ -1,0 +1,223 @@
+{
+  "estado": "login-error",
+  "rol": "anónimo",
+  "impactos": {
+    "critical": 0,
+    "serious": 1,
+    "moderate": 0,
+    "minor": 0
+  },
+  "nodos": 1,
+  "incomplete": [],
+  "fechaDemo": "2026-12-07",
+  "fase": "antes",
+  "viewport": {
+    "width": 1366,
+    "height": 768
+  },
+  "tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa"
+  ],
+  "contraste": true,
+  "browser": {
+    "motor": "chromium",
+    "version": "159.0.8154.6"
+  },
+  "playwright": "1.65.2",
+  "axePlaywright": "4.14.1",
+  "testEngine": {
+    "name": "axe-core",
+    "version": "4.14.1"
+  },
+  "testEnvironment": {
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+    "windowWidth": 1366,
+    "windowHeight": 768,
+    "orientationAngle": 0,
+    "orientationType": "landscape-primary"
+  },
+  "timestamp": "2026-12-05T06:38:21.125Z",
+  "ruta": "/",
+  "violations": [
+    {
+      "id": "label-content-name-mismatch",
+      "impact": "serious",
+      "tags": [
+        "cat.semantics",
+        "wcag21a",
+        "wcag253",
+        "EN-301-549",
+        "EN-9.2.5.3",
+        "RGAAv4",
+        "RGAA-6.1.5"
+      ],
+      "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+      "help": "Elements must have their visible text as part of their accessible name",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/label-content-name-mismatch?application=playwright",
+      "nodes": [
+        {
+          "any": [
+            {
+              "id": "label-content-name-mismatch",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "Text inside the element is not included in the accessible name"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<a class=\"brand\" href=\"/\" aria-label=\"Centro de Salud, inicio\"><span class=\"brand-mark\" aria-hidden=\"true\">+</span><span>Centro de Salud<small>Sistema Administrativo</small></span></a>",
+          "target": [
+            "a"
+          ],
+          "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+        }
+      ]
+    }
+  ],
+  "revision": [],
+  "passes": [
+    {
+      "id": "aria-allowed-attr",
+      "nodos": 6
+    },
+    {
+      "id": "aria-conditional-attr",
+      "nodos": 6
+    },
+    {
+      "id": "aria-deprecated-role",
+      "nodos": 1
+    },
+    {
+      "id": "aria-hidden-body",
+      "nodos": 1
+    },
+    {
+      "id": "aria-hidden-focus",
+      "nodos": 2
+    },
+    {
+      "id": "aria-prohibited-attr",
+      "nodos": 6
+    },
+    {
+      "id": "aria-required-attr",
+      "nodos": 1
+    },
+    {
+      "id": "aria-roles",
+      "nodos": 1
+    },
+    {
+      "id": "aria-valid-attr-value",
+      "nodos": 6
+    },
+    {
+      "id": "aria-valid-attr",
+      "nodos": 6
+    },
+    {
+      "id": "autocomplete-valid",
+      "nodos": 2
+    },
+    {
+      "id": "button-name",
+      "nodos": 2
+    },
+    {
+      "id": "bypass",
+      "nodos": 1
+    },
+    {
+      "id": "color-contrast",
+      "nodos": 17
+    },
+    {
+      "id": "document-title",
+      "nodos": 1
+    },
+    {
+      "id": "duplicate-id-aria",
+      "nodos": 4
+    },
+    {
+      "id": "form-field-multiple-labels",
+      "nodos": 2
+    },
+    {
+      "id": "html-has-lang",
+      "nodos": 1
+    },
+    {
+      "id": "html-lang-valid",
+      "nodos": 1
+    },
+    {
+      "id": "label-content-name-mismatch",
+      "nodos": 1
+    },
+    {
+      "id": "label",
+      "nodos": 2
+    },
+    {
+      "id": "link-name",
+      "nodos": 1
+    },
+    {
+      "id": "meta-viewport",
+      "nodos": 1
+    },
+    {
+      "id": "nested-interactive",
+      "nodos": 2
+    }
+  ],
+  "inapplicable": [
+    "area-alt",
+    "aria-braille-equivalent",
+    "aria-command-name",
+    "aria-input-field-name",
+    "aria-meter-name",
+    "aria-progressbar-name",
+    "aria-required-children",
+    "aria-required-parent",
+    "aria-tab-name",
+    "aria-toggle-field-name",
+    "aria-tooltip-name",
+    "avoid-inline-spacing",
+    "blink",
+    "definition-list",
+    "dlitem",
+    "frame-focusable-content",
+    "frame-title-unique",
+    "frame-title",
+    "html-xml-lang-mismatch",
+    "image-alt",
+    "input-button-name",
+    "input-image-alt",
+    "link-in-text-block",
+    "list",
+    "listitem",
+    "marquee",
+    "meta-refresh",
+    "object-alt",
+    "role-img-alt",
+    "scrollable-region-focusable",
+    "select-name",
+    "server-side-image-map",
+    "summary-name",
+    "svg-img-alt",
+    "td-headers-attr",
+    "th-has-data-cells",
+    "valid-lang",
+    "video-caption",
+    "no-autoplay-audio"
+  ]
+}

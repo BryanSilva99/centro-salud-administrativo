@@ -63,7 +63,7 @@ describe('Gestión de cuentas',()=>{
   it('muestra la auditoría de cuenta y no ofrece gestión a quien no tiene permisos',async()=>{
     setup(()=>response(200,cuenta));const {unmount}=render(<RolesPanel gestionarCuentas onRefresh={vi.fn()} onExpired={vi.fn()}/>);
     fireEvent.click(await screen.findByRole('button',{name:'recepcion · Activa'}));expect(await screen.findByText('Creación: recepcion')).toBeVisible();expect(screen.getByRole('button',{name:'Guardar cuenta'})).toBeDisabled();unmount();
-    render(<SessionView cuenta={{...cuenta,permisos:[]} as Cuenta} onRefresh={vi.fn()} onExit={vi.fn()}/>);expect(screen.queryByRole('button',{name:'Administrar cuentas y roles'})).not.toBeInTheDocument();
+    render(<SessionView cuenta={{...cuenta,permisos:[]} as Cuenta} onRefresh={vi.fn()} onExit={vi.fn()}/>);expect(screen.queryByRole('button',{name:'Usuarios y roles'})).not.toBeInTheDocument();
   });
   it('presenta formularios accesibles de alta y edición',async()=>{
     setup(()=>response(200,cuenta));const {container,rerender}=render(<main><CrearCuentaForm {...props()}/></main>);

@@ -23,7 +23,7 @@ export function App() {
   if (state.kind === 'authenticated') return <SessionView cuenta={state.cuenta} onExit={exit} onRefresh={refresh} />;
 
   return <div className="app-shell">
-    <header className="site-header"><a className="brand" href="/" aria-label="Centro de Salud, inicio"><span className="brand-mark" aria-hidden="true">+</span><span>Centro de Salud<small>Sistema Administrativo</small></span></a><span className="header-caption">Portal del personal</span></header>
+    <header className="site-header"><a className="brand" href="/"><span className="brand-mark" aria-hidden="true">+</span><span>Centro de Salud<small>Sistema Administrativo</small></span></a><span className="header-caption">Portal del personal</span></header>
     <main id="main-content" className="main-layout">
       <aside className="welcome-panel" aria-label="Presentación del sistema">
         <h2>Operación clara para cuidar mejor.</h2>

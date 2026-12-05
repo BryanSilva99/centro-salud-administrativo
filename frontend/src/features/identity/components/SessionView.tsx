@@ -49,17 +49,17 @@ export function SessionView({ cuenta, onExit, onRefresh }: { cuenta: Cuenta; onE
   return <div className="workspace">
     <a className="skip-link" href="#main-content">Saltar al contenido</a>
     <aside className="sidebar" aria-label="Área del personal">
-      <a className="brand" href="/" aria-label="Centro de Salud, inicio"><span className="brand-mark" aria-hidden="true">+</span><span>Centro de Salud<small>Sistema administrativo</small></span></a>
+      <a className="brand" href="/"><span className="brand-mark" aria-hidden="true">+</span><span>Centro de Salud<small>Sistema administrativo</small></span></a>
       <p className="nav-caption">Operación</p>
       <nav aria-label="Navegación principal">
         <button type="button" aria-current={vistaActual === 'inicio' ? 'page' : undefined} onClick={() => setVista('inicio')}>Inicio</button>
-        {accesos.map(acceso => <button key={acceso.id} type="button" aria-label={acceso.id === 'roles' ? (cuenta.permisos.includes('CUENTAS_GESTIONAR') ? 'Administrar cuentas y roles' : 'Administrar roles') : undefined} aria-current={vistaActual === acceso.id ? 'page' : undefined} onClick={() => setVista(acceso.id)}>{acceso.nombre}</button>)}
+        {accesos.map(acceso => <button key={acceso.id} type="button" aria-current={vistaActual === acceso.id ? 'page' : undefined} onClick={() => setVista(acceso.id)}>{acceso.nombre}</button>)}
       </nav>
       <div className="sidebar-profile"><span className="avatar" aria-hidden="true">{cuenta.identificador.slice(0, 2).toUpperCase()}</span><div><strong>{cuenta.identificador}</strong><small>Sesión interna</small></div></div>
       <button className="logout-button" type="button" data-no-activity disabled={busy} onClick={logout}>{busy ? 'Cerrando sesión…' : 'Cerrar sesión'}</button>
     </aside>
     <div className="workspace-body">
-      <header className="workspace-header"><span>Inicio{accesoActual && ` / ${accesoActual.nombre}`}</span><span className="avatar" aria-label={`Cuenta: ${cuenta.identificador}`}>{cuenta.identificador.slice(0, 2).toUpperCase()}</span></header>
+      <header className="workspace-header"><span>Inicio{accesoActual && ` / ${accesoActual.nombre}`}</span><span className="avatar" role="img" aria-label={`Cuenta: ${cuenta.identificador}`}>{cuenta.identificador.slice(0, 2).toUpperCase()}</span></header>
       <main id="main-content" className="workspace-content" tabIndex={-1}>
         {!connected && <p className="error" role="status">No pudimos comprobar la sesión. Revisa tu conexión; volveremos a comprobarla.</p>}
         {error && <p className="error" role="alert">{error}</p>}

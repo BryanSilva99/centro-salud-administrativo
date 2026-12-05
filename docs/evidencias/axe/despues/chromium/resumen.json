@@ -1,0 +1,390 @@
+{
+  "fase": "despues",
+  "browser": {
+    "motor": "chromium",
+    "version": "159.0.8154.6"
+  },
+  "viewport": {
+    "width": 1366,
+    "height": 768
+  },
+  "fechaDemo": "2026-12-07",
+  "estados": [
+    {
+      "estado": "login-vacio",
+      "rol": "anónimo",
+      "impactos": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "nodos": 0,
+      "incomplete": []
+    },
+    {
+      "estado": "login-error",
+      "rol": "anónimo",
+      "impactos": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "nodos": 0,
+      "incomplete": []
+    },
+    {
+      "estado": "inicio-rec",
+      "rol": "REC",
+      "impactos": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "nodos": 0,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodos": 1
+        }
+      ]
+    },
+    {
+      "estado": "pacientes-lista",
+      "rol": "REC",
+      "impactos": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "nodos": 0,
+      "incomplete": []
+    },
+    {
+      "estado": "pacientes-edicion",
+      "rol": "REC",
+      "impactos": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "nodos": 0,
+      "incomplete": []
+    },
+    {
+      "estado": "pacientes-registro",
+      "rol": "REC",
+      "impactos": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "nodos": 0,
+      "incomplete": []
+    },
+    {
+      "estado": "pacientes-registro-error",
+      "rol": "REC",
+      "impactos": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "nodos": 0,
+      "incomplete": []
+    },
+    {
+      "estado": "pacientes-registro-resultado",
+      "rol": "REC",
+      "impactos": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "nodos": 0,
+      "incomplete": []
+    },
+    {
+      "estado": "agenda",
+      "rol": "REC",
+      "impactos": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "nodos": 0,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodos": 1
+        }
+      ]
+    },
+    {
+      "estado": "citas-reprogramacion-dialogo",
+      "rol": "REC",
+      "impactos": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "nodos": 0,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodos": 1
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "nodos": 1
+        }
+      ]
+    },
+    {
+      "estado": "citas-cancelacion-dialogo",
+      "rol": "REC",
+      "impactos": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "nodos": 0,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodos": 1
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "nodos": 1
+        }
+      ]
+    },
+    {
+      "estado": "citas-programacion",
+      "rol": "REC",
+      "impactos": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "nodos": 0,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodos": 1
+        }
+      ]
+    },
+    {
+      "estado": "citas-conflicto",
+      "rol": "REC",
+      "impactos": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "nodos": 0,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodos": 1
+        }
+      ]
+    },
+    {
+      "estado": "citas-programacion-resultado",
+      "rol": "REC",
+      "impactos": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "nodos": 0,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodos": 1
+        }
+      ]
+    },
+    {
+      "estado": "dashboard-rec",
+      "rol": "REC",
+      "impactos": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "nodos": 0,
+      "incomplete": []
+    },
+    {
+      "estado": "inicio-pro",
+      "rol": "PRO",
+      "impactos": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "nodos": 0,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodos": 1
+        }
+      ]
+    },
+    {
+      "estado": "agenda-pro",
+      "rol": "PRO",
+      "impactos": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "nodos": 0,
+      "incomplete": []
+    },
+    {
+      "estado": "atencion-pro",
+      "rol": "PRO",
+      "impactos": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "nodos": 0,
+      "incomplete": []
+    },
+    {
+      "estado": "inicio-caj",
+      "rol": "CAJ",
+      "impactos": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "nodos": 0,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodos": 1
+        }
+      ]
+    },
+    {
+      "estado": "caja-cargos",
+      "rol": "CAJ",
+      "impactos": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "nodos": 0,
+      "incomplete": []
+    },
+    {
+      "estado": "caja-registro-pago",
+      "rol": "CAJ",
+      "impactos": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "nodos": 0,
+      "incomplete": []
+    },
+    {
+      "estado": "caja-pago-resultado-saldo",
+      "rol": "CAJ",
+      "impactos": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "nodos": 0,
+      "incomplete": []
+    },
+    {
+      "estado": "caja-resumen-cierre",
+      "rol": "CAJ",
+      "impactos": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "nodos": 0,
+      "incomplete": []
+    },
+    {
+      "estado": "inicio-admin",
+      "rol": "ADMIN",
+      "impactos": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "nodos": 0,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodos": 1
+        }
+      ]
+    },
+    {
+      "estado": "usuarios-lista",
+      "rol": "ADM",
+      "impactos": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "nodos": 0,
+      "incomplete": []
+    },
+    {
+      "estado": "usuarios-edicion-roles",
+      "rol": "ADM",
+      "impactos": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "nodos": 0,
+      "incomplete": []
+    }
+  ],
+  "totales": {
+    "critical": 0,
+    "serious": 0,
+    "moderate": 0,
+    "minor": 0
+  }
+}

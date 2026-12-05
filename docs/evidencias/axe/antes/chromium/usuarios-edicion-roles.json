@@ -1,0 +1,328 @@
+{
+  "estado": "usuarios-edicion-roles",
+  "rol": "ADM",
+  "impactos": {
+    "critical": 0,
+    "serious": 1,
+    "moderate": 0,
+    "minor": 0
+  },
+  "nodos": 2,
+  "incomplete": [
+    {
+      "id": "aria-prohibited-attr",
+      "impact": "serious",
+      "tags": [
+        "cat.aria",
+        "wcag2a",
+        "wcag412",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "RGAAv4",
+        "RGAA-7.1.1"
+      ],
+      "description": "Ensure ARIA attributes are not prohibited for an element's role",
+      "help": "Elements must only use permitted ARIA attributes",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-prohibited-attr?application=playwright",
+      "nodes": [
+        {
+          "any": [],
+          "all": [],
+          "none": [
+            {
+              "id": "aria-prohibited-attr",
+              "data": {
+                "role": null,
+                "nodeName": "span",
+                "messageKey": "noRoleSingular",
+                "prohibited": [
+                  "aria-label"
+                ]
+              },
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "aria-label attribute is not well supported on \"span\" elements with no valid role attribute."
+            }
+          ],
+          "impact": "serious",
+          "html": "<span class=\"avatar\" aria-label=\"Cuenta: [credencial omitida]\">AX</span>",
+          "target": [
+            "span[aria-label=\"Cuenta: [credencial omitida]\"]"
+          ],
+          "failureSummary": "Fix all of the following:\n  aria-label attribute is not well supported on \"span\" elements with no valid role attribute."
+        }
+      ]
+    }
+  ],
+  "fechaDemo": "2026-12-07",
+  "fase": "antes",
+  "viewport": {
+    "width": 1366,
+    "height": 768
+  },
+  "tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa"
+  ],
+  "contraste": true,
+  "browser": {
+    "motor": "chromium",
+    "version": "159.0.8154.6"
+  },
+  "playwright": "1.65.2",
+  "axePlaywright": "4.14.1",
+  "testEngine": {
+    "name": "axe-core",
+    "version": "4.14.1"
+  },
+  "testEnvironment": {
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+    "windowWidth": 1366,
+    "windowHeight": 768,
+    "orientationAngle": 0,
+    "orientationType": "landscape-primary"
+  },
+  "timestamp": "2026-12-05T06:38:32.324Z",
+  "ruta": "/",
+  "violations": [
+    {
+      "id": "label-content-name-mismatch",
+      "impact": "serious",
+      "tags": [
+        "cat.semantics",
+        "wcag21a",
+        "wcag253",
+        "EN-301-549",
+        "EN-9.2.5.3",
+        "RGAAv4",
+        "RGAA-6.1.5"
+      ],
+      "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+      "help": "Elements must have their visible text as part of their accessible name",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/label-content-name-mismatch?application=playwright",
+      "nodes": [
+        {
+          "any": [
+            {
+              "id": "label-content-name-mismatch",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "Text inside the element is not included in the accessible name"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<a class=\"brand\" href=\"/\" aria-label=\"Centro de Salud, inicio\"><span class=\"brand-mark\" aria-hidden=\"true\">+</span><span>Centro de Salud<small>Sistema administrativo</small></span></a>",
+          "target": [
+            ".brand"
+          ],
+          "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+        },
+        {
+          "any": [
+            {
+              "id": "label-content-name-mismatch",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "Text inside the element is not included in the accessible name"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<button type=\"button\" aria-label=\"Administrar cuentas y roles\" aria-current=\"page\">Usuarios y roles</button>",
+          "target": [
+            "button[aria-label=\"Administrar cuentas y roles\"]"
+          ],
+          "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+        }
+      ]
+    }
+  ],
+  "revision": [
+    {
+      "regla": "aria-prohibited-attr",
+      "target": [
+        "span[aria-label=\"Cuenta: [credencial omitida]\"]"
+      ],
+      "estilos": {
+        "color": "rgb(45, 58, 94)",
+        "background": "rgb(251, 231, 241)",
+        "fontSize": "10px",
+        "fontWeight": "600",
+        "rect": {
+          "x": 1294,
+          "y": 14.5,
+          "width": 34,
+          "height": 34
+        },
+        "ancestors": [
+          {
+            "tag": "HEADER",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "tag": "DIV",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "tag": "DIV",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "tag": "DIV",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "tag": "BODY",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "tag": "HTML",
+            "background": "rgb(255, 253, 251)"
+          }
+        ]
+      }
+    }
+  ],
+  "passes": [
+    {
+      "id": "aria-allowed-attr",
+      "nodos": 10
+    },
+    {
+      "id": "aria-conditional-attr",
+      "nodos": 10
+    },
+    {
+      "id": "aria-hidden-body",
+      "nodos": 1
+    },
+    {
+      "id": "aria-hidden-focus",
+      "nodos": 2
+    },
+    {
+      "id": "aria-prohibited-attr",
+      "nodos": 9
+    },
+    {
+      "id": "aria-valid-attr-value",
+      "nodos": 10
+    },
+    {
+      "id": "aria-valid-attr",
+      "nodos": 10
+    },
+    {
+      "id": "autocomplete-valid",
+      "nodos": 1
+    },
+    {
+      "id": "button-name",
+      "nodos": 20
+    },
+    {
+      "id": "bypass",
+      "nodos": 1
+    },
+    {
+      "id": "color-contrast",
+      "nodos": 53
+    },
+    {
+      "id": "document-title",
+      "nodos": 1
+    },
+    {
+      "id": "duplicate-id-aria",
+      "nodos": 4
+    },
+    {
+      "id": "form-field-multiple-labels",
+      "nodos": 8
+    },
+    {
+      "id": "html-has-lang",
+      "nodos": 1
+    },
+    {
+      "id": "html-lang-valid",
+      "nodos": 1
+    },
+    {
+      "id": "label",
+      "nodos": 7
+    },
+    {
+      "id": "link-name",
+      "nodos": 2
+    },
+    {
+      "id": "list",
+      "nodos": 2
+    },
+    {
+      "id": "listitem",
+      "nodos": 2
+    },
+    {
+      "id": "meta-viewport",
+      "nodos": 1
+    },
+    {
+      "id": "nested-interactive",
+      "nodos": 28
+    },
+    {
+      "id": "select-name",
+      "nodos": 1
+    }
+  ],
+  "inapplicable": [
+    "area-alt",
+    "aria-braille-equivalent",
+    "aria-command-name",
+    "aria-deprecated-role",
+    "aria-input-field-name",
+    "aria-meter-name",
+    "aria-progressbar-name",
+    "aria-required-attr",
+    "aria-required-children",
+    "aria-required-parent",
+    "aria-roles",
+    "aria-tab-name",
+    "aria-toggle-field-name",
+    "aria-tooltip-name",
+    "avoid-inline-spacing",
+    "blink",
+    "definition-list",
+    "dlitem",
+    "frame-focusable-content",
+    "frame-title-unique",
+    "frame-title",
+    "html-xml-lang-mismatch",
+    "image-alt",
+    "input-button-name",
+    "input-image-alt",
+    "link-in-text-block",
+    "marquee",
+    "meta-refresh",
+    "object-alt",
+    "role-img-alt",
+    "scrollable-region-focusable",
+    "server-side-image-map",
+    "summary-name",
+    "svg-img-alt",
+    "td-headers-attr",
+    "th-has-data-cells",
+    "valid-lang",
+    "video-caption",
+    "no-autoplay-audio"
+  ]
+}
