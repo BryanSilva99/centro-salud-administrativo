@@ -29,9 +29,9 @@ export function ConsultoriosPanel({ onExpired }: { onExpired: () => void }) {
   }
   return <section className="roles-panel" aria-labelledby="consultorios-titulo">
     <h2 id="consultorios-titulo">Consultorios</h2>
-    <button type="button" aria-pressed={seleccion === 'nuevo'} onClick={() => { setNotice(''); setSeleccion('nuevo'); }}>Nuevo consultorio</button>
+    <button className="primary-button directory-action" type="button" aria-pressed={seleccion === 'nuevo'} onClick={() => { setNotice(''); setSeleccion('nuevo'); }}>Nuevo consultorio</button>
     {lista === null && !error && <p role="status">Cargando consultorios…</p>}
-    {lista?.length === 0 && <p className="notice">Todavía no hay consultorios registrados.</p>}
+    {lista?.length === 0 && <p className="info">Todavía no hay consultorios registrados.</p>}
     {lista && lista.length > 0 && <ul className="account-picker" aria-label="Consultorios">
       {lista.map(c => <li key={c.id}><button type="button" aria-pressed={c.id === seleccion} onClick={() => { setNotice(''); setSeleccion(c.id); }}>{resumen(c)}</button></li>)}
     </ul>}

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import axe from 'axe-core';
 import { SessionView } from '../src/features/identity/components/SessionView';
@@ -55,6 +55,8 @@ describe('Agenda de citas', () => {
     fireEvent.click(screen.getByRole('button', { name: /Programar cita/ }));
     await waitFor(() => expect(fetch.mock.calls.some(([url, options]) => url.endsWith('/api/citas') && options?.method === 'POST')).toBe(true));
     expect(await screen.findByText('La cita se programó correctamente.')).toBeVisible();
+    const call = fetch.mock.calls.find(([url, options]) => url.endsWith('/api/citas') && options?.method === 'POST');
+    expect(JSON.parse(String(call?.[1]?.body))).toEqual({ pacienteId: 'p1', profesionalId: 'pro1', servicioId: 's1', consultorioId: 'r1', modalidad: 'PARTICULAR', fecha: '2026-10-12', hora: '09:00' });
   });
 
   it('abre el diálogo y envía una reprogramación con motivo y versión', async () => {
@@ -75,7 +77,7 @@ describe('Agenda de citas', () => {
     const fetch = install([], { fecha: '2026-10-10', consultadaEn: '2026-10-10T14:15:00-05:00', enEspera: [waiting], enAtencion: [] });
     vi.stubGlobal('confirm', vi.fn(() => true));
     render(<AppointmentsWorkspace cuenta={cuenta} onExit={vi.fn()} />);
-    fireEvent.click(await screen.findByRole('tab', { name: 'Atención' }));
+    fireEvent.click(await screen.findByRole('tab', { name: 'Sala de espera y atención' }));
     expect(await screen.findByText('Paciente Demo 01')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Iniciar atención' }));
     await waitFor(() => expect(fetch.mock.calls.some(([url, options]) => url.includes('/atencion/inicio') && options?.method === 'PUT')).toBe(true));
@@ -84,13 +86,22 @@ describe('Agenda de citas', () => {
     expect(await screen.findByText('La atención inició correctamente.')).toBeVisible();
   });
 
-  it('muestra y actualiza el dashboard operativo', async () => {
-    install([], undefined, { fecha: '2026-10-10', profesionalId: null, servicioId: null, consultorioId: null, actualizadoEn: '2026-10-10T14:15:00-05:00', porEstado: { PROGRAMADA: 2, EN_ESPERA: 1, EN_ATENCION: 0, ATENDIDA: 3, CANCELADA: 0, AUSENTE: 0 }, total: 6, enEspera: 1, atendidas: 3, ausentes: 0 });
+  it('muestra y actualiza el resumen del día', async () => {
+    const fetch = install([], undefined, { fecha: '2026-10-10', profesionalId: null, servicioId: null, consultorioId: null, actualizadoEn: '2026-10-10T14:15:00-05:00', porEstado: { PROGRAMADA: 2, EN_ESPERA: 1, EN_ATENCION: 0, ATENDIDA: 3, CANCELADA: 0, AUSENTE: 0 }, total: 6, enEspera: 1, atendidas: 3, ausentes: 0 });
     render(<AppointmentsWorkspace cuenta={cuenta} onExit={vi.fn()} />);
-    fireEvent.click(await screen.findByRole('tab', { name: 'Dashboard' }));
-    expect(await screen.findByRole('heading', { name: 'Dashboard operativo' })).toBeVisible();
+    fireEvent.click(await screen.findByRole('tab', { name: 'Resumen del día' }));
+    expect(await screen.findByRole('heading', { name: 'Resumen del día' })).toBeVisible();
     expect(await screen.findByText('Total de citas')).toBeVisible();
-    expect(screen.getByText('6')).toBeVisible();
+    const panel = screen.getByRole('tabpanel', { name: 'Resumen del día' });
+    expect(within(panel).getByText('6')).toBeVisible();
+    expect(within(panel).getByText('Programada').parentElement).toHaveTextContent('Programada2');
+    expect(within(panel).getByText('Atendida').parentElement).toHaveTextContent('Atendida3');
+    expect((await axe.run(panel, { rules: { 'color-contrast': { enabled: false } } })).violations).toEqual([]);
+    const calls = () => fetch.mock.calls.filter(([url]) => url.includes('/api/citas/dashboard')).length;
+    expect(calls()).toBe(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Actualizar resumen' }));
+    await waitFor(() => expect(calls()).toBe(2));
+    expect(await within(panel).findByText('6')).toBeVisible();
   });
 
   it('cancela una cita con motivo y muestra la advertencia economica', async () => {
@@ -109,7 +120,7 @@ describe('Agenda de citas', () => {
     const waiting = { ...cita, estado: 'EN_ESPERA', llegadaEn: '2026-10-10T14:05:00-05:00', version: 1 };
     const fetch = install([], { fecha: '2026-10-10', consultadaEn: '2026-10-10T14:15:00-05:00', enEspera: [waiting], enAtencion: [] });
     render(<AppointmentsWorkspace cuenta={cuenta} onExit={vi.fn()} />);
-    fireEvent.click(await screen.findByRole('tab', { name: /Atención/ }));
+    fireEvent.click(await screen.findByRole('tab', { name: 'Sala de espera y atención' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Registrar retiro' }));
     fireEvent.change(screen.getByLabelText('Motivo'), { target: { value: 'Paciente se retira' } });
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar cierre' }));
@@ -151,6 +162,135 @@ describe('Agenda de citas', () => {
     rerender(<SessionView cuenta={{...cuenta,roles:[],permisos:[]}} {...props} />);
     expect(screen.queryByRole('heading',{name:'Nueva cita'})).not.toBeInTheDocument();
     expect(screen.queryByRole('button',{name:'Agenda y citas'})).not.toBeInTheDocument();
+  });
+
+  it('conserva el foco del título, enlaza pestañas y paneles y permite recorrerlas con teclado', async () => {
+    const fetch = install();
+    render(<AppointmentsWorkspace cuenta={cuenta} onExit={vi.fn()} />);
+    expect(screen.getByRole('heading', { name: 'Agenda y citas' })).toHaveFocus();
+    expect(screen.queryByRole('heading', { name: 'Hola, prueba' })).not.toBeInTheDocument();
+    await screen.findByRole('radio', { name: '09:00' });
+    expect(fetch.mock.calls.some(([url]) => /\/(atencion|dashboard)\?/.test(url))).toBe(false);
+    const tabs = screen.getAllByRole('tab');
+    for (const tab of tabs) {
+      const panel = document.getElementById(tab.getAttribute('aria-controls')!);
+      expect(panel).toHaveAttribute('role', 'tabpanel');
+      expect(panel).toHaveAttribute('aria-labelledby', tab.id);
+    }
+    tabs[0].focus();
+    fireEvent.keyDown(tabs[0], { key: 'ArrowRight' });
+    expect(tabs[1]).toHaveFocus();
+    expect(tabs[1]).toHaveAttribute('aria-selected', 'true');
+    expect(tabs[0]).toHaveAttribute('tabindex', '-1');
+    expect(screen.getByRole('tabpanel', { name: 'Sala de espera y atención' })).toBeVisible();
+    fireEvent.keyDown(tabs[1], { key: 'End' });
+    expect(tabs[2]).toHaveFocus();
+    fireEvent.keyDown(tabs[2], { key: 'ArrowRight' });
+    expect(tabs[0]).toHaveFocus();
+    fireEvent.keyDown(tabs[0], { key: 'ArrowLeft' });
+    expect(tabs[2]).toHaveFocus();
+    fireEvent.keyDown(tabs[2], { key: 'Home' });
+    expect(tabs[0]).toHaveFocus();
+  });
+
+  it('presenta agenda semántica y métricas de datos cargados sin consultas nuevas', async () => {
+    const fetch = install([cita, { ...cita, id: 'c2', estado: 'EN_ESPERA' }, { ...cita, id: 'c3', estado: 'EN_ATENCION' }, { ...cita, id: 'c4', estado: 'ATENDIDA' }]);
+    render(<AppointmentsWorkspace cuenta={cuenta} onExit={vi.fn()} />);
+    const table = await screen.findByRole('table', { name: /Citas del/ });
+    expect(within(table).getAllByRole('columnheader').map(cell => cell.textContent)).toEqual(['Hora', 'Paciente', 'Servicio · profesional', 'Consultorio', 'Modalidad', 'Importe', 'Estado', 'Acciones']);
+    expect(within(table).getAllByRole('rowheader')).toHaveLength(4);
+    expect(within(table).getAllByText('09:00–09:30')).toHaveLength(4);
+    expect(within(table).getAllByText(/S\/\s*50[.,]00/)).toHaveLength(4);
+    const summary = screen.getByRole('group', { name: 'Resumen de citas' });
+    expect(within(summary).getByText('4')).toBeVisible();
+    expect(within(summary).getAllByText('1')).toHaveLength(3);
+    expect(fetch.mock.calls.filter(([url]) => url.includes('/api/citas/agenda'))).toHaveLength(1);
+    expect(fetch.mock.calls.some(([url]) => /\/(atencion|dashboard)\?/.test(url))).toBe(false);
+    expect(within(screen.getByRole('region', { name: 'Ciclo de la cita' })).getByText('Retiro')).toBeVisible();
+    expect((await axe.run(table, { rules: { 'color-contrast': { enabled: false } } })).violations).toEqual([]);
+  });
+
+  it('presenta una sola línea de contexto con fecha en español y conserva la fecha ISO del filtro', async () => {
+    install([cita]);
+    render(<AppointmentsWorkspace cuenta={cuenta} onExit={vi.fn()} />);
+    await screen.findByRole('table', { name: /Citas del/ });
+    const date = screen.getAllByLabelText('Fecha')[0];
+    fireEvent.change(date, { target: { value: '2026-12-05' } });
+    const summary = screen.getByRole('group', { name: 'Resumen de citas' });
+    expect(within(summary).getByText('sábado, 5 de diciembre de 2026')).toHaveAttribute('datetime', '2026-12-05');
+    expect(within(summary).getAllByText(/según filtros aplicados/)).toHaveLength(1);
+    expect(summary).toHaveAccessibleDescription('sábado, 5 de diciembre de 2026 · Agenda · según filtros aplicados');
+    expect(date).toHaveValue('2026-12-05');
+    await screen.findByRole('table', { name: /Citas del 2026-12-05/ });
+  });
+
+  it('muestra los pasos y mantiene sincronizado el resumen de la reserva', async () => {
+    install();
+    render(<AppointmentsWorkspace cuenta={cuenta} onExit={vi.fn()} />);
+    const booking = await screen.findByRole('region', { name: 'Nueva cita' });
+    expect(within(booking).getByRole('group', { name: '1. Paciente y servicio' })).toBeVisible();
+    expect(within(booking).getByRole('group', { name: '2. Profesional y consultorio' })).toBeVisible();
+    expect(within(booking).getByRole('group', { name: '3. Fecha y horario' })).toBeVisible();
+    const summary = within(booking).getByRole('region', { name: 'Resumen de la reserva' });
+    await waitFor(() => expect(summary).toHaveTextContent('Paciente Demo 01'));
+    expect(summary).toHaveTextContent('Consulta médica general');
+    expect(summary).toHaveTextContent('Profesional Demo 01');
+    expect(summary).toHaveTextContent('Consultorio Demo 01');
+    expect(summary).toHaveTextContent(/Particular · S\/\s*50[.,]00/);
+    expect(summary).toHaveTextContent('Elige un horario');
+    fireEvent.click(await within(booking).findByRole('radio', { name: '09:00' }));
+    expect(summary).toHaveTextContent('09:00');
+    expect(summary).not.toHaveTextContent('Elige un horario');
+    fireEvent.change(within(booking).getByLabelText('Fecha'), { target: { value: '2026-10-13' } });
+    expect(summary).toHaveTextContent('martes, 13 de octubre de 2026 · Elige un horario');
+    expect(within(booking).getByLabelText('Fecha')).toHaveValue('2026-10-13');
+  });
+
+  it('no reutiliza cifras de otra fecha cuando falla la consulta nueva', async () => {
+    const fetch = install([cita]);
+    render(<AppointmentsWorkspace cuenta={cuenta} onExit={vi.fn()} />);
+    const summary = screen.getByRole('group', { name: 'Resumen de citas' });
+    await waitFor(() => expect(within(summary).getByText('1')).toBeVisible());
+    const original = fetch.getMockImplementation()!;
+    fetch.mockImplementation((url, options) => url.includes('/api/citas/agenda') ? Promise.resolve(response(503, {})) : original(url, options));
+    fireEvent.change(screen.getAllByLabelText('Fecha')[0], { target: { value: '2026-10-14' } });
+    await screen.findByRole('alert');
+    expect(within(summary).getAllByText('—')).toHaveLength(4);
+    expect(within(summary).queryByText('1')).not.toBeInTheDocument();
+    expect(screen.queryByRole('table', { name: /Citas del/ })).not.toBeInTheDocument();
+    expect(screen.queryByText('La cita se programó correctamente.')).not.toBeInTheDocument();
+  });
+
+  it('respeta capacidades y vínculo profesional en el tablero, con contadores y espera', async () => {
+    const waiting = { ...cita, estado: 'EN_ESPERA', profesionalId: 'otro', llegadaEn: new Date(Date.now() - 20 * 60_000).toISOString(), version: 1 };
+    const active = { ...cita, id: 'c2', estado: 'EN_ATENCION', profesionalId: 'otro', atencionIniciadaEn: cita.inicio };
+    install([], { fecha: '2026-10-10', consultadaEn: cita.inicio, enEspera: [waiting], enAtencion: [active] }, undefined, ['CONSULTAR', 'CONSULTAR_ATENCION', 'INICIAR_ATENCION', 'FINALIZAR_ATENCION']);
+    render(<AppointmentsWorkspace cuenta={{ ...cuenta, roles: ['PRO'] }} onExit={vi.fn()} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Sala de espera y atención' }));
+    expect(await screen.findByText('20 min de espera')).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'En espera 1' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'En atención 1' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Iniciar atención' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Finalizar atención' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Registrar retiro' })).not.toBeInTheDocument();
+    const summary = screen.getByRole('group', { name: 'Resumen de citas' });
+    expect(within(summary).getAllByText('1')).toHaveLength(2);
+    expect(within(summary).getByText(/total y atendidas de agenda; espera y atención según profesional/)).toBeVisible();
+    expect((await axe.run(screen.getByRole('tabpanel'), { rules: { 'color-contrast': { enabled: false } } })).violations).toEqual([]);
+  });
+
+  it('conserva la reserva y no anuncia éxito cuando falla el envío', async () => {
+    const fetch = install();
+    const original = fetch.getMockImplementation()!;
+    fetch.mockImplementation((url, options) => url.endsWith('/api/citas') ? Promise.resolve(response(409, {})) : original(url, options));
+    render(<AppointmentsWorkspace cuenta={cuenta} onExit={vi.fn()} />);
+    fireEvent.click(await screen.findByRole('radio', { name: '09:00' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Programar cita' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('La cita cambió o el recurso ya está ocupado.');
+    expect(screen.queryByText('La cita se programó correctamente.')).not.toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: '09:00' })).toBeChecked();
+    expect(screen.getByRole('region', { name: 'Resumen de la reserva' })).toHaveTextContent('09:00');
+    expect(fetch.mock.calls.filter(([url, options]) => url.endsWith('/api/citas') && options?.method === 'POST')).toHaveLength(1);
   });
 
 });

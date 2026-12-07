@@ -1,6 +1,6 @@
 # Decisiones vigentes del proyecto
 
-Actualización: 5 de diciembre de 2026. Sistema implementado y desplegado en Render; seis tendencias verificadas ([evidencias](08_EVIDENCIAS_TENDENCIAS.md)). Arquitectura vigente: [ADD final](07_ADD_FINAL.md). Las secciones siguientes conservan el registro histórico.
+Actualización: 5 de diciembre de 2026. Sistema implementado y desplegado en Render y, desde el 6/12, en Dokploy sobre VPS (despliegue vigente); seis tendencias verificadas ([evidencias](08_EVIDENCIAS_TENDENCIAS.md)). Arquitectura vigente: [ADD final](07_ADD_FINAL.md). Las secciones siguientes conservan el registro histórico.
 
 ## Alcance y roles
 
@@ -49,6 +49,7 @@ El usuario eligió Java con Spring Boot para el backend y React para el frontend
 
 - **Funcionalidades congeladas (2/12):** los RF pendientes (RF-03, RF-06, RF-11, RF-26, RF-28, RF-29 y partes de RF-12/RF-22/RF-27) se presentan como trabajo futuro; el esfuerzo se dirige a tendencias, nube y entregables.
 - **Nube obligatoria:** se eligió Render Free con Blueprint (DA-10 a DA-13 del ADD final).
+- **Cambio a Dokploy (6/12):** el arranque en frío de Render Free (hasta 120 s) ponía en riesgo la demostración. Se desplegó el mismo sistema con `compose.dokploy.yaml` en un VPS con Dokploy: siempre activo, ≈0,3 s por solicitud ligera, API y BD sin puertos públicos. Coste asumido: operar la plataforma y resolver las copias por cuenta propia. Render se conserva como respaldo.
 - **Rama única:** se trabaja sobre `main`; la rama `integracion-completa` se descartó porque eliminaba la infraestructura Docker y pruebas.
 - **Mutation testing con PIT** ejecutado aparte de `verify`; **Axe** en dos niveles (jsdom y navegador real).
 - **SigNoz Cloud** con OpenTelemetry nativo de Spring Boot 4.1, sin agente Java, y lista cerrada de atributos.

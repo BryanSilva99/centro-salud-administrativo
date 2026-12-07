@@ -55,30 +55,36 @@ export function RegistrarPacienteForm({ onExpired }: { onExpired: () => void }) 
 
   return <section className="roles-panel" aria-labelledby="registrar-paciente">
     <h2 id="registrar-paciente">Registrar paciente</h2>
-    <form aria-label="Registrar paciente" onSubmit={e => { e.preventDefault(); void registrar(); }}>
+    <form className="panel-card patient-form" aria-label="Registrar paciente" onSubmit={e => { e.preventDefault(); void registrar(); }}>
       <fieldset disabled={busy}><legend>Documento</legend>
-        <label htmlFor="paciente-tipo">Tipo de documento</label>
-        <select id="paciente-tipo" value={tipo} onChange={e => setTipo(e.target.value as TipoDocumento)}>
-          {(Object.keys(formatos) as TipoDocumento[]).map(t => <option key={t} value={t}>{formatos[t].nombre}</option>)}
-        </select>
-        <label htmlFor="paciente-numero">Número de documento</label>
-        <input id="paciente-numero" required autoComplete="off" maxLength={9} pattern={formatos[tipo].patron}
-          inputMode={tipo === 'DNI' ? 'numeric' : 'text'} aria-describedby="paciente-numero-ayuda" {...campo('numeroDocumento')} />
-        <p id="paciente-numero-ayuda" className="access-help">{formatos[tipo].ayuda} No se permite registrar dos pacientes con el mismo documento.</p>
+        <div className="field-grid">
+          <div><label htmlFor="paciente-tipo">Tipo de documento</label>
+          <select id="paciente-tipo" value={tipo} onChange={e => setTipo(e.target.value as TipoDocumento)}>
+            {(Object.keys(formatos) as TipoDocumento[]).map(t => <option key={t} value={t}>{formatos[t].nombre}</option>)}
+          </select></div>
+          <div><label htmlFor="paciente-numero">Número de documento</label>
+          <input id="paciente-numero" required autoComplete="off" maxLength={9} pattern={formatos[tipo].patron}
+            inputMode={tipo === 'DNI' ? 'numeric' : 'text'} aria-describedby="paciente-numero-ayuda" {...campo('numeroDocumento')} />
+          <p id="paciente-numero-ayuda" className="access-help">{formatos[tipo].ayuda} No se permite registrar dos pacientes con el mismo documento.</p></div>
+        </div>
       </fieldset>
       <fieldset disabled={busy}><legend>Datos personales</legend>
-        <label htmlFor="paciente-nombres">Nombres</label>
-        <input id="paciente-nombres" required maxLength={100} autoComplete="off" {...campo('nombres')} />
-        <label htmlFor="paciente-apellidos">Apellidos</label>
-        <input id="paciente-apellidos" required maxLength={100} autoComplete="off" {...campo('apellidos')} />
-        <label htmlFor="paciente-nacimiento">Fecha de nacimiento</label>
-        <input id="paciente-nacimiento" type="date" required min="1900-01-01" max={hoyLocal()} {...campo('fechaNacimiento')} />
+        <div className="field-grid">
+          <div><label htmlFor="paciente-nombres">Nombres</label>
+          <input id="paciente-nombres" required maxLength={100} autoComplete="off" {...campo('nombres')} /></div>
+          <div><label htmlFor="paciente-apellidos">Apellidos</label>
+          <input id="paciente-apellidos" required maxLength={100} autoComplete="off" {...campo('apellidos')} /></div>
+          <div><label htmlFor="paciente-nacimiento">Fecha de nacimiento</label>
+          <input id="paciente-nacimiento" type="date" required min="1900-01-01" max={hoyLocal()} {...campo('fechaNacimiento')} /></div>
+        </div>
       </fieldset>
       <fieldset disabled={busy}><legend>Contacto (opcional)</legend>
-        <label htmlFor="paciente-telefono">Teléfono</label>
-        <input id="paciente-telefono" type="tel" maxLength={20} autoComplete="off" {...campo('telefono')} />
-        <label htmlFor="paciente-correo">Correo electrónico</label>
-        <input id="paciente-correo" type="email" maxLength={254} autoComplete="off" {...campo('correo')} />
+        <div className="field-grid">
+          <div><label htmlFor="paciente-telefono">Teléfono</label>
+          <input id="paciente-telefono" type="tel" maxLength={20} autoComplete="off" {...campo('telefono')} /></div>
+          <div><label htmlFor="paciente-correo">Correo electrónico</label>
+          <input id="paciente-correo" type="email" maxLength={254} autoComplete="off" {...campo('correo')} /></div>
+        </div>
       </fieldset>
       {error && <p role="alert" className="error">{error}</p>}
       {registrado && <p role="status" className="notice">Paciente registrado con el código <strong>{registrado.codigo}</strong>.</p>}

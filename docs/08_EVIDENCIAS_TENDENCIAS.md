@@ -27,10 +27,10 @@ Principio aplicado: **nunca confiar por ubicación o por sesión previa; verific
 | Autorización por recurso | Un PRO solo ve su agenda; una caja solo opera su propia sesión; ADM consulta pero no reserva. |
 | Separación de funciones | Quien solicita una reversión no puede aprobarla, aunque tenga ADM. |
 | Sesión y navegador | Cookie `HttpOnly` + `Secure` + `SameSite=Strict`; CSRF obligatorio en escrituras. |
-| Segmentación de red | PostgreSQL con `ipAllowList: []`: inaccesible desde Internet; solo la red privada de Render. |
+| Segmentación de red | Dokploy: solo nginx tiene dominio; API y PostgreSQL sin puertos publicados (5432 y 8080 cerrados desde Internet). Render: PostgreSQL con `ipAllowList: []`. |
 | Superficie mínima | Actuator expone solo `health` y sin detalles. |
 | Datos hacia terceros | La telemetría pasa por `ExportadorSeguro` (lista cerrada): SigNoz no recibe nombres, documentos ni importes por paciente. |
-| Secretos | Ninguno en el repositorio: `sync: false` en Render y lectura sin eco en los scripts. |
+| Secretos | Ninguno en el repositorio: *Environment* de Dokploy (el Compose falla si faltan), `sync: false` en Render y lectura sin eco en los scripts. |
 
 ### Casos verificados (pruebas automáticas)
 
@@ -47,11 +47,12 @@ Principio aplicado: **nunca confiar por ubicación o por sesión previa; verific
 ### Evidencia en la nube
 
 - Cookie de sesión en producción con `Secure`, `HttpOnly` y `SameSite=Strict` (verificable con las herramientas del navegador en la demo).
-- Configuración de red de `centro-salud-db` sin reglas de acceso externo (`render.yaml`, `ipAllowList: []`).
+- `compose.dokploy.yaml`: `postgres` y `backend` sin `ports`; solo `frontend` recibe tráfico vía Traefik. Verificado el 6/12: `/api/auth/me` sin sesión → 401, puertos 5432 y 8080 cerrados.
+- Variante Render: `centro-salud-db` sin reglas de acceso externo (`render.yaml`, `ipAllowList: []`).
 
 ### Limitaciones
 
-La aplicación usa una sola credencial de BD para migraciones y operación (en Render Free no se pueden crear roles separados de forma práctica). El tráfico nginx → API sale por la URL pública HTTPS: la API es alcanzable desde Internet, pero **toda** solicitud sigue autenticada y autorizada; la red nunca concede confianza.
+En Dokploy la app usa el rol `centro_salud` (dueño del esquema, no superusuario) y el superusuario `centro_admin` solo inicializa la BD; la API no es alcanzable desde Internet. En la variante Render se usa una sola credencial de BD y el tráfico nginx → API sale por la URL pública HTTPS. En ambos casos **toda** solicitud sigue autenticada y autorizada: la red nunca concede confianza.
 
 ---
 
@@ -129,7 +130,7 @@ Límite: no hay spans JDBC. Datasource Micrometer captura por defecto el SQL y l
 
 ## EV-06 · React
 
-- SPA React 19 + TypeScript servida por nginx en https://centro-salud-web.onrender.com.
+- SPA React 19 + TypeScript servida por nginx en https://centro-salud.ryodev.me (Dokploy; respaldo en https://centro-salud-web.onrender.com).
 - Recorrido: login por rol, registrar paciente, programar y reprogramar cita, registrar llegada, iniciar y finalizar atención, cargo, pago, saldo, reversión aprobada por otra cuenta y cierre de caja. Cubierto end-to-end por `SistemaIntegradoHttpTest` (API + PostgreSQL) y 86 pruebas de interfaz con Vitest y Testing Library.
 - La interfaz muestra los conflictos (409) y la falta de permisos sin simular éxito; tras recargar, los datos persisten.
 - La vista se adapta a los permisos de `/api/auth/me`, pero el servidor vuelve a autorizar cada operación (EV-01).

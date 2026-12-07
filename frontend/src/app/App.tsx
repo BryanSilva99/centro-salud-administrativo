@@ -32,8 +32,8 @@ export function App() {
         <p className="panel-footnote">Hecho para equipos de recepción, caja, administración y profesionales.</p>
       </aside>
       <div className="form-panel">
-        {state.kind === 'loading' && <section className="access-card"><h1>Comprobando sesión</h1><p role="status">Un momento, por favor…</p></section>}
-        {state.kind === 'unavailable' && <section className="access-card"><h1>No pudimos conectar</h1><p className="intro" role="alert">Comprueba tu conexión e inténtalo nuevamente.</p><button className="primary-button" onClick={() => setRetry(value => value + 1)}>Volver a intentar</button></section>}
+        {state.kind === 'loading' && <section className="access-card"><h1>Comprobando sesión</h1><p className="info" role="status">Un momento, por favor…</p></section>}
+        {state.kind === 'unavailable' && <section className="access-card"><h1>No pudimos conectar</h1><p className="error" role="alert">Comprueba tu conexión e inténtalo nuevamente.</p><button className="primary-button" onClick={() => setRetry(value => value + 1)}>Volver a intentar</button></section>}
         {state.kind === 'anonymous' && <LoginForm notice={state.notice} onLogin={cuenta => setState({ kind: 'authenticated', cuenta })} />}
       </div>
     </main>

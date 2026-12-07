@@ -54,7 +54,7 @@ export function ConsultorioForm({ consultorio, onSaved, onReload, onExpired }: P
   }
 
   const titulo = consultorio ? `Editar ${consultorio.codigo}` : 'Nuevo consultorio';
-  return <form aria-label={titulo} onSubmit={e => { e.preventDefault(); void guardar(); }}>
+  return <form className="panel-card resource-form" aria-label={titulo} onSubmit={e => { e.preventDefault(); void guardar(); }}>
     <h3>{titulo}</h3>
     <fieldset disabled={busy || conflicto}><legend>Consultorio</legend>
       <label htmlFor="consultorio-codigo">Código del consultorio</label>
@@ -62,11 +62,11 @@ export function ConsultorioForm({ consultorio, onSaved, onReload, onExpired }: P
       <label htmlFor="consultorio-nombre">Nombre</label>
       <input id="consultorio-nombre" required maxLength={150} autoComplete="off" value={nombre} onChange={e => setNombre(e.target.value)} />
       {consultorio && <label className="role-option"><input type="checkbox" checked={activo} onChange={e => setActivo(e.target.checked)} />Consultorio activo</label>}
-      {consultorio && !activo && <p className="notice">Un consultorio inactivo no podrá recibir nuevas reservas.</p>}
+      {consultorio && !activo && <p className="warning">Un consultorio inactivo no podrá recibir nuevas reservas.</p>}
     </fieldset>
     <fieldset disabled={busy || conflicto}><legend>Servicios compatibles</legend>
       {servicios === null && <p role="status">Cargando servicios…</p>}
-      {servicios?.length === 0 && <p className="notice">Todavía no hay servicios registrados.</p>}
+      {servicios?.length === 0 && <p className="info">Todavía no hay servicios registrados.</p>}
       {servicios?.map(s => <label className="role-option" key={s.id}>
         <input type="checkbox" checked={seleccionados.includes(s.id)} onChange={() => alternar(s.id)} />{s.nombre}
       </label>)}

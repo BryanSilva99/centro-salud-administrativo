@@ -66,7 +66,7 @@ export function VinculoProfesional({ cuenta, busy, onBusy, onSaved, onExpired }:
     <h2>Ficha profesional</h2>
     <p>Selecciona la ficha que corresponde a esta cuenta. Para cambiarla o retirarla, guarda el vínculo.</p>
     {error && <p role="alert" className="error">{error}</p>}
-    <form onSubmit={event => { event.preventDefault(); setConsulta(busqueda); setRecarga(valor => valor + 1); }}>
+    <form className="search-form" onSubmit={event => { event.preventDefault(); setConsulta(busqueda); setRecarga(valor => valor + 1); }}>
       <label htmlFor="buscar-profesional">Buscar por nombre o identificación</label>
       <input id="buscar-profesional" maxLength={150} value={busqueda} disabled={busy} onChange={event => setBusqueda(event.target.value)} />
       <button disabled={busy}>Buscar ficha</button>

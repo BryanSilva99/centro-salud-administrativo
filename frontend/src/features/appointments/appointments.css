@@ -1,0 +1,91 @@
+/* Fase 4: composición local sobre los tokens compartidos. */
+.appointments-workspace .appointments-heading { margin-bottom: var(--space-3); }
+.appointments-workspace .appointments-summary { margin-block: var(--space-2); }
+.appointments-workspace .appointments-summary-context { margin: 0 0 var(--space-2); color: var(--muted); font-size: var(--font-label); }
+.appointments-workspace .appointments-summary-context time { white-space: nowrap; }
+.appointments-workspace .appointments-summary-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.appointments-workspace .appointments-summary-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface);
+}
+.appointments-workspace .appointments-summary-card h2 { margin: 0; color: var(--muted); font-size: var(--font-label); }
+.appointments-workspace .appointments-metric { margin: 0; font-size: var(--font-title); line-height: 1.2; font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
+.appointments-workspace .appointment-cycle { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-3); padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-panel); margin-bottom: var(--space-3); }
+.appointments-workspace .appointment-cycle h2 { margin: 0; font-size: var(--font-label); }
+.appointments-workspace .appointment-cycle ol,
+.appointments-workspace .appointment-cycle li,
+.appointments-workspace .appointment-cycle p { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1); }
+.appointments-workspace .appointment-cycle ol { list-style: none; padding: 0; margin: 0; }
+.appointments-workspace .appointment-cycle p { margin: 0; font-size: var(--font-label); }
+.appointments-workspace .appointment-cycle .state-badge { padding-inline: var(--space-2); }
+.appointments-workspace .workspace-grid { grid-template-columns: minmax(0, 1fr); }
+.appointments-workspace .section-heading { align-items: center; flex-wrap: wrap; }
+.appointments-workspace .agenda-panel { padding: var(--space-5); }
+.appointments-workspace .agenda-panel .section-heading,
+.appointments-workspace .agenda-panel .filter-row { margin-bottom: var(--space-3); }
+.appointments-workspace .table-scroll { max-width: 100%; }
+.appointments-workspace .appointments-table { min-width: 960px; }
+.appointments-workspace caption { text-align: left; color: var(--muted); padding-block: var(--space-3); }
+.appointments-workspace th, .appointments-workspace td { vertical-align: middle; }
+.appointments-workspace th[scope='row'] { background: transparent; color: inherit; }
+.appointments-workspace .appointment-hours { white-space: nowrap; font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
+.appointments-workspace .event-time { display: block; font-size: var(--font-xs); font-weight: var(--weight-regular); color: var(--muted); margin-top: var(--space-2); }
+.appointments-workspace .appointment-actions { gap: var(--space-2); }
+.appointments-workspace .appointment-actions button,
+.appointments-workspace .appointment-card > button { margin: 0; min-height: 36px; padding: var(--space-2) var(--space-3); font-size: var(--font-label); border-radius: var(--radius-button-compact); }
+.appointments-workspace td .appointment-actions { min-width: 150px; }
+.appointments-workspace .appointment-empty { display: grid; justify-items: center; gap: var(--space-3); }
+.appointments-workspace .appointment-empty p { margin: 0; font-weight: var(--weight-semibold); }
+.appointments-workspace .appointment-empty small { font-size: var(--font-label); }
+.appointments-workspace .booking-panel form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); align-items: start; }
+.appointments-workspace .booking-step { margin: 0; padding: var(--space-4); }
+.appointments-workspace .booking-step > legend { color: var(--primary); font-size: var(--font-section); }
+.appointments-workspace .booking-step .two-fields { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.appointments-workspace .booking-step label { margin: 0 0 var(--space-4); }
+.appointments-workspace .booking-step .slot-option { margin: 0; }
+.appointments-workspace .slot-grid { grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); }
+.appointments-workspace .booking-summary { grid-column: 1 / -1; border: 1px solid var(--border); border-left: 3px solid var(--primary); border-radius: var(--radius-panel); padding: var(--space-5); background: var(--info-subtle); }
+.appointments-workspace .booking-summary dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin: 0; }
+.appointments-workspace .booking-summary dt { color: var(--muted); font-size: var(--font-label); }
+.appointments-workspace .booking-summary dd { margin: var(--space-1) 0 0; overflow-wrap: anywhere; font-weight: var(--weight-medium); }
+.appointments-workspace .booking-panel form > .primary-button { grid-column: 1 / -1; width: auto; justify-self: end; margin: 0; }
+.appointments-workspace .attention-columns > section { min-width: 0; padding: var(--space-4); background: var(--info-subtle); border: 1px solid var(--border); border-radius: var(--radius-panel); }
+.appointments-workspace .attention-columns > section:first-child { background: var(--warning-subtle); }
+.appointments-workspace .appointment-card { grid-template-columns: minmax(0, 1fr); }
+.appointments-workspace .appointment-time { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.appointments-workspace .appointment-time .waiting-time { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius-field); color: var(--warning); background: var(--warning-subtle); font-size: var(--font-label); font-weight: var(--weight-semibold); }
+.appointments-workspace .appointment-card .appointment-actions,
+.appointments-workspace .appointment-card > button { grid-column: 1; justify-self: start; }
+.appointments-workspace .dashboard-states { grid-template-columns: minmax(0, 1fr); }
+.appointments-workspace .dashboard-states > div { display: grid; grid-template-columns: 120px minmax(0, 1fr) 40px; gap: var(--space-4); }
+.appointments-workspace .dashboard-states strong { text-align: right; font-variant-numeric: tabular-nums; }
+.appointments-workspace .state-bar { height: 10px; border-radius: var(--radius-badge); background: var(--border); overflow: hidden; }
+.appointments-workspace .state-bar > span { display: block; height: 100%; background: var(--primary); }
+@media (max-width: 1050px) {
+  .appointments-workspace .appointments-summary-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .appointments-workspace .booking-panel form { grid-template-columns: minmax(0, 1fr); }
+  .appointments-workspace .booking-step .two-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  .appointments-workspace .booking-summary dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .appointments-workspace .appointments-summary-cards { gap: var(--space-2); }
+  .appointments-workspace .appointments-summary-card { padding: var(--space-2); }
+  .appointments-workspace .booking-step .two-fields,
+  .appointments-workspace .booking-summary dl { grid-template-columns: minmax(0, 1fr); }
+  .appointments-workspace .dashboard-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .appointments-workspace .dashboard-states > div { grid-template-columns: 100px minmax(0, 1fr) 30px; gap: var(--space-2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .appointments-workspace *, .appointments-workspace *::before, .appointments-workspace *::after { animation: none; transition: none; scroll-behavior: auto; }
+}

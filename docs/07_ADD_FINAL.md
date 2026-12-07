@@ -1,6 +1,6 @@
 # ADD — Iteración final: arquitectura implementada y desplegada
 
-Versión 2.0 · 5 de diciembre de 2026 · Estado: implementado, desplegado en nube (Render) y verificado con las evidencias indicadas. Base de código: `main` a partir de `a67b749` más la auditoría Axe (T-04).
+Versión 2.1 · 6 de diciembre de 2026 · Estado: implementado, desplegado en nube (Dokploy sobre VPS; Render Free como alternativa evaluada) y verificado con las evidencias indicadas. Base de código: `main` a partir de `a67b749` más la auditoría Axe (T-04).
 
 Este documento cierra el ciclo ADD iniciado en [ADD — Primera iteración](05_ADD_ITERACION_1.md). La primera iteración definió drivers, escenarios y decisiones (DA-01 a DA-09) **sin evidencia**; esta iteración registra cómo se concretó cada decisión, qué vistas resultaron y qué escenarios quedaron demostrados, parcialmente demostrados o pendientes. No se repiten los drivers D-01 a D-10 ni los escenarios EC-01 a EC-04: se evalúan.
 
@@ -37,21 +37,49 @@ SigNoz es el único sistema externo; recibe telemetría técnica y nunca partici
 | DA-05 · Dinero e historial | Tipo `Dinero` (PEN, 2 decimales, sin punto flotante). Pagos y cargos no se borran: la reversión es una compensación aprobada por otra cuenta; los cierres de caja son inmutables. La tarifa se congela al reservar. | `DineroTest`, `AprobarReversionTest`, `SistemaIntegradoHttpTest` (tarifa histórica S/40 tras cambio a S/70). |
 | DA-06 · Lecturas | Consultas específicas por fecha y profesional; agenda diaria. | Paginación y reportes avanzados quedan como trabajo futuro (§8). |
 | DA-07 · Diagnóstico | OpenTelemetry nativo de Spring Boot 4.1 exporta por OTLP/HTTP a SigNoz Cloud. Exportación desacoplada (timeout 2 s), activada solo si existen endpoint y clave. `ExportadorSeguro` aplica una **lista cerrada** de atributos. Spans de negocio `cita.programar` y `pago.registrar` con `resultado` (`exito`, `rechazo_negocio`, `error`). | [Observabilidad SigNoz](OBSERVABILIDAD_SIGNOZ.md); capturas en `entregables/Presentacion_Final/evidencias/signoz/`. |
-| DA-08 · Nube | Blueprint `render.yaml` (infraestructura como código): 2 servicios Docker + PostgreSQL 17 gestionado. Configuración y secretos por entorno (`sync: false`), migraciones Flyway V1–V18 al arrancar, health check `/actuator/health`, cabeceras de proxy reenviadas. | [Despliegue en nube](DESPLIEGUE_NUBE.md); capturas en `evidencias/nube/`. |
+| DA-08 · Nube | Infraestructura como código en dos variantes versionadas: `compose.dokploy.yaml` (despliegue vigente: PostgreSQL 18, API, nginx y bootstrap idempotente del ADM) y el Blueprint `render.yaml` (2 servicios Docker + PostgreSQL 17 gestionado). Configuración y secretos por entorno (`sync: false`), migraciones Flyway V1–V18 al arrancar, health check `/actuator/health`, cabeceras de proxy reenviadas. | [Despliegue en nube](DESPLIEGUE_NUBE.md); capturas en `evidencias/nube/`. |
 | DA-09 · Verificación | Pruebas unitarias, de integración HTTP con PostgreSQL real y de concurrencia; PIT sobre reglas críticas; Axe en navegador real más checklist de teclado. | [Mutation testing](MUTATION_TESTING.md), [Accesibilidad Axe](ACCESIBILIDAD_AXE.md). |
 
 ### 3.1 Decisiones nuevas de esta iteración
 
 | Decisión | Elección y motivo | Consecuencia |
 |---|---|---|
-| DA-10 · Proveedor de nube | Render, plan Free, región Oregon. Sin coste, admite Docker y PostgreSQL gestionado y se describe entero en un Blueprint versionado. | Recursos limitados (512 MB, 0,1 CPU), suspensión por inactividad, sin zero-downtime y base de datos que caduca a los 30 días. Aceptable para un entregable académico, no para producción. |
-| DA-11 · Frontera de red | El navegador solo habla con `centro-salud-web` (nginx). nginx sirve React y reenvía `/api` al backend por HTTPS. PostgreSQL **sin acceso externo** (`ipAllowList: []`): solo la red privada de Render. | Mismo origen para cookie `SameSite=Strict` y CSRF. Las tareas administrativas sobre la BD exigen abrir temporalmente una IP /32 y cerrarla. |
-| DA-12 · Redespliegue selectivo | `buildFilter` por servicio: un cambio en `frontend/**` no reinicia el backend. | Evita los 502 observados el 2/12 al redesplegar el backend sin zero-downtime. |
+| DA-10 · Proveedor de nube | **Dokploy** (PaaS autoalojado) sobre un VPS, con Cloudflare delante y Traefik con certificado Let's Encrypt: https://centro-salud.ryodev.me. Se eligió el 6/12 tras operar en **Render Free** (Oregon), que queda como alternativa evaluada y respaldo. Motivo del cambio: Render Free suspende el servicio por inactividad (arranque en frío > 70 s, hasta 120 s observados) con 0,1 CPU; en el VPS el servicio está siempre activo y responde en ≈0,3 s. | Se gana disponibilidad y latencia, pero el equipo **opera** la plataforma: actualizaciones del VPS, copias y capacidad compartida con otros proyectos (se fijan límites de memoria por contenedor). La BD deja de ser gestionada: las copias pasan a ser responsabilidad propia (EC-04). |
+| DA-11 · Frontera de red | El navegador solo habla con nginx (Cloudflare → Traefik → `frontend`). nginx sirve React y reenvía `/api` al backend por la red interna de Docker. **Solo el frontend tiene dominio**: API y PostgreSQL no publican puertos (verificado: 5432 y 8080 cerrados desde Internet). En Render, la BD queda con `ipAllowList: []` y la API es pública pero autenticada. | Mismo origen para cookie `SameSite=Strict` y CSRF. En Dokploy la API ya no es alcanzable desde Internet: se reduce la superficie respecto de Render. Administrar la BD exige el panel de Dokploy (terminal del contenedor), no una IP abierta. |
+| DA-12 · Redespliegue selectivo | En Render, `buildFilter` por servicio: un cambio en `frontend/**` no reinicia el backend. En Dokploy el redespliegue es manual (botón *Deploy*), y `docker compose up` solo recrea los contenedores cuya imagen cambió. | Evita los 502 observados el 2/12 al redesplegar el backend sin zero-downtime. |
 | DA-13 · Privacidad de la telemetría | Lista cerrada (permitir solo lo enumerado) en vez de lista negra. Se excluyen rutas `/actuator/**` y observaciones que no sean HTTP, `cita.programar` o `pago.registrar`. | Un atributo nuevo nunca se exporta por accidente; agregar uno exige cambiar código y prueba. |
 
 ## 4. Vistas
 
-### 4.1 Contenedores y despliegue (Render)
+### 4.1 Contenedores y despliegue (Dokploy, vigente)
+
+```mermaid
+flowchart LR
+    U[Navegador del personal] -->|HTTPS| CF[Cloudflare]
+    CF --> T
+    subgraph VPS["VPS · Dokploy · servicio Compose centro-salud"]
+        T["Traefik<br/>Let's Encrypt"] -->|"solo host centro-salud.ryodev.me"| W2
+        W2["frontend<br/>nginx + React 19"]
+        A2["backend<br/>Spring Boot 4.1 · Java 21<br/>sin puertos publicados"]
+        D2[("postgres<br/>PostgreSQL 18 · sin puertos publicados")]
+        B2["bootstrap<br/>ADM inicial (una vez, idempotente)"]
+    end
+    W2 -->|"/api/* · red interna Docker"| A2
+    A2 -->|"JDBC · rol centro_salud"| D2
+    B2 -.-> D2
+    A2 -.->|"OTLP/HTTP + clave de ingesta<br/>lista cerrada de atributos"| S2[SigNoz Cloud]
+```
+
+| Elemento | Responsabilidad | Configuración relevante |
+|---|---|---|
+| `frontend` | Único punto de entrada público. | Dominio en Traefik (HTTPS); `BACKEND_HOST=backend:8080` por red interna; límite 128 MB. |
+| `backend` | Casos de uso, autorización, persistencia y telemetría. | `SESSION_COOKIE_SECURE=true`, cabeceras de proxy reenviadas, Hikari 5, Tomcat 20 hilos; límite 768 MB. |
+| `postgres` | Datos de negocio y sesiones. | Dos roles: `centro_admin` (superusuario, solo inicialización) y `centro_salud` (dueño del esquema, usado por la app). Volumen persistente; límite 512 MB. |
+| `bootstrap` | Crear o verificar el ADM inicial. | Termina tras ejecutarse; si la cuenta existe solo la verifica, nunca restablece su contraseña. |
+
+Secretos (`POSTGRES_PASSWORD`, `DB_PASSWORD`, `ADMIN_PASSWORD`, clave de SigNoz) solo en la pestaña *Environment* de Dokploy; el Compose falla si faltan. Guía: [Despliegue en Dokploy](DESPLIEGUE_DOKPLOY.md).
+
+### 4.1.b Alternativa evaluada: Render Free
 
 ```mermaid
 flowchart LR
@@ -73,7 +101,7 @@ flowchart LR
 | `centro-salud-db` | Datos de negocio y sesiones. | Sin acceso externo; credenciales inyectadas con `fromDatabase`. |
 | SigNoz Cloud | Diagnóstico técnico. | Clave de ingesta como secreto; su caída no afecta al negocio. |
 
-URLs: https://centro-salud-web.onrender.com (aplicación) y `https://centro-salud-api-zj53.onrender.com/actuator/health`.
+URLs de la alternativa: https://centro-salud-web.onrender.com (aplicación) y `https://centro-salud-api-zj53.onrender.com/actuator/health`.
 
 ### 4.2 Módulos y dependencias (hexagonal)
 
@@ -144,8 +172,8 @@ sequenceDiagram
 |---|---|---|
 | **EC-01 · Acceso a una cita ajena** | Un PRO ajeno que pide la agenda de otro profesional recibe `[]`; CAJ recibe 403 en el contexto de citas; ADM consulta agenda pero no reserva (403); quitar el rol con la sesión abierta produce 403 en la siguiente solicitud; desactivar PRO invalida su sesión. | **Cumplido** en pruebas (`CitasIntegradasHttpTest.contextoYAgendaRespetanAmbitoYRevocacion`, `SistemaIntegradoHttpTest`). |
 | **EC-02 · Reservas simultáneas** | 6 reservas concurrentes del mismo intervalo: 1 confirmada (201) y 5 conflictos (409); cancelar libera el horario. Caja: 10 pagos concurrentes → 1 aceptado, saldo 0, un único registro. | **Cumplido** para la propiedad (una sola confirmación, cero solapamientos). La prueba de reservas usa 6 hilos, no los 10 del escenario. |
-| **EC-03 · Tiempo de respuesta** | No se ejecutó la prueba de carga de 20 usuarios en el entorno de referencia (4 vCPU / 8 GiB). En Render Free (0,1 CPU), SigNoz muestra lecturas por debajo de 1 s una vez “caliente”, pero el login tarda ≈5,7 s por las 600 000 iteraciones de PBKDF2, y el arranque en frío ≈70 s. | **No evaluado** en el entorno de referencia. Trade-off explícito: seguridad del hash frente a latencia en hardware mínimo. |
-| **EC-04 · Restauración** | Render Free no ofrece copias de seguridad ni PITR. | **No cumplido**: requiere plan de pago o copias externas (trabajo futuro). |
+| **EC-03 · Tiempo de respuesta** | No se ejecutó la prueba de carga de 20 usuarios en el entorno de referencia (4 vCPU / 8 GiB). En Render Free (0,1 CPU), SigNoz muestra lecturas por debajo de 1 s una vez “caliente”, pero el login tarda ≈5,7 s por las 600 000 iteraciones de PBKDF2, y el arranque en frío ≈70–120 s. En Dokploy (VPS, siempre activo) las solicitudes ligeras responden en ≈0,3 s medidos desde Lima, sin arranque en frío. | **No evaluado** en el entorno de referencia. Trade-off explícito: seguridad del hash frente a latencia en hardware mínimo. |
+| **EC-04 · Restauración** | Render Free no ofrece copias de seguridad ni PITR. En Dokploy la BD vive en un volumen propio: las copias (*Volume Backups* hacia un destino S3) son posibles pero no están configuradas. | **No cumplido**: requiere configurar un destino de copias y probar una restauración (trabajo futuro). |
 
 ### 5.1 Trade-offs asumidos
 
@@ -175,7 +203,7 @@ Detalle y resultados: [Evidencias de las tendencias](08_EVIDENCIAS_TENDENCIAS.md
 | Contratos completos | API REST implementada y probada por HTTP; no se publicó OpenAPI (trabajo futuro). |
 | Seguridad concreta | DA-03 concretado (ver §3). Restablecimiento de acceso (RF-03) pendiente. |
 | Motivos financieros | Reversión de pago y anulación de cargo con aprobación de otra cuenta; corrección sin devolución física pendiente. |
-| Plataforma y recuperación | Render (DA-10). Recuperación no resuelta en el plan Free. |
+| Plataforma y recuperación | Dokploy sobre VPS (DA-10); Render Free evaluado y conservado como respaldo. Recuperación aún no resuelta (EC-04). |
 | Herramientas de verificación | PIT 1.22.0 y `@axe-core/playwright` configurados y ejecutados. |
 
 ## 8. Trabajo futuro (funcionalidades congeladas el 2/12/2026)

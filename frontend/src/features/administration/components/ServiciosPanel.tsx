@@ -29,9 +29,9 @@ export function ServiciosPanel({ onExpired }: { onExpired: () => void }) {
   }
   return <section className="roles-panel" aria-labelledby="servicios-titulo">
     <h2 id="servicios-titulo">Servicios y condiciones económicas</h2>
-    <button type="button" aria-pressed={seleccion === 'nuevo'} onClick={() => { setNotice(''); setSeleccion('nuevo'); }}>Nuevo servicio</button>
+    <button className="primary-button directory-action" type="button" aria-pressed={seleccion === 'nuevo'} onClick={() => { setNotice(''); setSeleccion('nuevo'); }}>Nuevo servicio</button>
     {lista === null && !error && <p role="status">Cargando servicios…</p>}
-    {lista?.length === 0 && <p className="notice">Todavía no hay servicios registrados.</p>}
+    {lista?.length === 0 && <p className="info">Todavía no hay servicios registrados.</p>}
     {lista && lista.length > 0 && <ul className="account-picker" aria-label="Servicios">
       {lista.map(s => <li key={s.id}><button type="button" aria-pressed={s.id === seleccion} onClick={() => { setNotice(''); setSeleccion(s.id); }}>{resumen(s)}</button></li>)}
     </ul>}

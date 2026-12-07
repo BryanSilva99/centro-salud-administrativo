@@ -29,7 +29,7 @@ export function LoginForm({ onLogin, notice }: { onLogin: (cuenta: Cuenta) => vo
   return <section className="access-card" aria-labelledby="login-title">
     <h1 id="login-title">Iniciar sesión</h1>
     <p className="intro">Acceso exclusivo para personal autorizado.</p>
-    {notice && <p className="notice" role="status">{notice}</p>}
+    {notice && <p className="info" role="status">{notice}</p>}
     <form onSubmit={submit} aria-busy={busy}>
       <label htmlFor="identificador">Identificador</label>
       <input id="identificador" name="identificador" autoComplete="username" autoCapitalize="none"

@@ -81,8 +81,8 @@ export function EditarCuentaForm({ cuenta, busy, onBusy, onSaved, onExpired }: P
       <input id="editar-identidad" required maxLength={254} autoComplete="off" value={identificador} onChange={e => setIdentificador(e.target.value)} />
       <label className="role-option"><input type="checkbox" checked={activa} onChange={e => setActiva(e.target.checked)} />Cuenta activa</label>
     </fieldset>
-    {!activa && cuenta.activa && <p className="notice">Al guardar, la cuenta perderá el acceso y sus sesiones abiertas dejarán de ser válidas. Su historial se conservará.</p>}
-    {activa && !cuenta.activa && <p className="notice">La persona deberá iniciar sesión nuevamente; sus sesiones anteriores no se recuperan.</p>}
+    {!activa && cuenta.activa && <p className="warning">Al guardar, la cuenta perderá el acceso y sus sesiones abiertas dejarán de ser válidas. Su historial se conservará.</p>}
+    {activa && !cuenta.activa && <p className="info">La persona deberá iniciar sesión nuevamente; sus sesiones anteriores no se recuperan.</p>}
     {error && <p className="error" role="alert">{error}</p>}
     <button className="primary-button" disabled={busy || conflicto || (identificador.trim() === cuenta.identificador && activa === cuenta.activa)}>{busy ? 'Guardando cuenta…' : 'Guardar cuenta'}</button>
   </form>;

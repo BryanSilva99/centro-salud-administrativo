@@ -29,9 +29,9 @@ export function ProfesionalesPanel({ onExpired }: { onExpired: () => void }) {
   }
   return <section className="roles-panel" aria-labelledby="profesionales-titulo">
     <h2 id="profesionales-titulo">Profesionales</h2>
-    <button type="button" aria-pressed={seleccion === 'nuevo'} onClick={() => { setNotice(''); setSeleccion('nuevo'); }}>Nueva ficha profesional</button>
+    <button className="primary-button directory-action" type="button" aria-pressed={seleccion === 'nuevo'} onClick={() => { setNotice(''); setSeleccion('nuevo'); }}>Nueva ficha profesional</button>
     {lista === null && !error && <p role="status">Cargando profesionales…</p>}
-    {lista?.length === 0 && <p className="notice">Todavía no hay fichas registradas.</p>}
+    {lista?.length === 0 && <p className="info">Todavía no hay fichas registradas.</p>}
     {lista && lista.length > 0 && <ul className="account-picker" aria-label="Profesionales">
       {lista.map(f => <li key={f.id}><button type="button" aria-pressed={f.id === seleccion} onClick={() => { setNotice(''); setSeleccion(f.id); }}>{resumen(f)}</button></li>)}
     </ul>}
