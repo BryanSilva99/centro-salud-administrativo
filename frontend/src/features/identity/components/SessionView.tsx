@@ -1,4 +1,5 @@
 import { Icon, type IconName } from '../../../shared/ui/Icon';
+import { Logo } from '../../../shared/ui/Logo';
 import { BillingView } from '../../billing/components/BillingView';
 import { AppointmentsWorkspace } from '../../appointments/components/AppointmentsWorkspace';
 import { RolesPanel } from './RolesPanel';
@@ -9,7 +10,7 @@ import { ConsultoriosPanel } from '../../administration/components/ConsultoriosP
 import { ProfesionalesPanel } from '../../administration/components/ProfesionalesPanel';
 import { DisponibilidadPanel } from '../../administration/components/DisponibilidadPanel';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { auth, type Cuenta, type Permiso } from '../api/auth';
+import { auth, type Cuenta, type Permiso, type Rol } from '../api/auth';
 import { ApiError } from '../../../shared/api/http';
 import { useSessionActivity } from '../hooks/useSessionActivity';
 
@@ -37,6 +38,7 @@ const grupos: { id: string; nombre: string; accesos: Acceso[] }[] = [
 ];
 
 const fechaLima = new Intl.DateTimeFormat('es-PE', { timeZone: 'America/Lima', dateStyle: 'full' });
+const contextoPorRol: Record<Rol, string> = { REC: 'Admisión y coordinación de citas', CAJ: 'Gestión de caja y cobros', ADM: 'Organización y supervisión del centro', PRO: 'Agenda y atención profesional' };
 
 export function SessionView({ cuenta, onExit, onRefresh }: { cuenta: Cuenta; onExit: (message: string) => void; onRefresh: (cuenta: Cuenta) => void }) {
   const [vista, setVista] = useState('inicio');
@@ -80,7 +82,7 @@ export function SessionView({ cuenta, onExit, onRefresh }: { cuenta: Cuenta; onE
   return <div className="workspace">
     <a className="skip-link" href="#main-content">Saltar al contenido</a>
     <aside className="sidebar" aria-label="Área del personal">
-      <a className="brand" href="/"><span className="brand-mark" aria-hidden="true">+</span><span>Centro de Salud<small>Sistema administrativo</small></span></a>
+      <a className="brand" href="/"><span className="brand-mark"><Logo decorative /></span><span>Centro de Salud<small>Sistema administrativo</small></span></a>
       <nav aria-label="Navegación principal">
         <ul className="nav-list"><li><button type="button" aria-current={vistaActual === 'inicio' ? 'page' : undefined} onClick={() => setVista('inicio')}><Icon name="home" />Inicio</button></li></ul>
         {gruposPermitidos.map(grupo => <div key={grupo.id} role="group" aria-labelledby={`nav-${grupo.id}`}>
@@ -95,10 +97,10 @@ export function SessionView({ cuenta, onExit, onRefresh }: { cuenta: Cuenta; onE
     </aside>
     <div className="workspace-body">
       <header className="workspace-header session-header">
-        <div className="workspace-location"><p aria-label="Ubicación actual">Inicio{accesoActual && <><span aria-hidden="true"> / </span><strong>{accesoActual.nombre}</strong></>}</p><time dateTime={hoy.toISOString()}>{fechaLima.format(hoy)}</time></div>
+        <div className="workspace-location"><p aria-label="Ubicación actual">Inicio{accesoActual && <><span aria-hidden="true"> / </span><strong>{accesoActual.nombre}</strong></>}</p>{vistaActual !== 'inicio' && <time dateTime={hoy.toISOString()}>{fechaLima.format(hoy)}</time>}</div>
         <div className="workspace-account"><ul aria-label="Roles de la cuenta" className="role-list">{cuenta.roles.map(rol => <li key={rol}>{nombresRoles[rol]}</li>)}</ul><span className="avatar" role="img" aria-label={`Cuenta: ${cuenta.identificador}`}>{cuenta.identificador.slice(0, 2).toUpperCase()}</span></div>
       </header>
-      <main id="main-content" className="workspace-content" tabIndex={-1}>
+      <main id="main-content" className={`workspace-content${vistaActual === 'inicio' ? ' home-content' : ''}`} tabIndex={-1}>
         {!connected && <p className="warning" role="status">No pudimos comprobar la sesión. Revisa tu conexión; volveremos a comprobarla.</p>}
         {error && <p className="error" role="alert">{error}</p>}
         {vistaActual === 'caja' && <BillingView key={cuenta.roles.join(',')} cuenta={cuenta} onExpired={expired} />}
@@ -111,7 +113,11 @@ export function SessionView({ cuenta, onExit, onRefresh }: { cuenta: Cuenta; onE
         {vistaActual === 'profesionales' && <ProfesionalesPanel onExpired={expired} />}
         {vistaActual === 'disponibilidad' && <DisponibilidadPanel onExpired={expired} />}
         {vistaActual === 'inicio' && <section className="home-panel" aria-labelledby="session-title">
-          <div className="home-heading"><div><h1 id="session-title" tabIndex={-1} ref={title}>Hola, {cuenta.identificador}</h1><p className="intro">Cada paso conecta el trabajo del centro. Estos son tus accesos disponibles.</p></div><span className="status-badge"><span aria-hidden="true">●</span> Sesión iniciada</span></div>
+          <div className="home-heading">
+            <div className="home-watermark" aria-hidden="true"><Logo decorative /></div>
+            <div className="home-heading-copy"><time dateTime={hoy.toISOString()}>{fechaLima.format(hoy)}</time><h1 id="session-title" tabIndex={-1} ref={title}>Hola, {cuenta.identificador}</h1><p className="intro">{cuenta.roles.length > 0 ? cuenta.roles.map(rol => contextoPorRol[rol]).join(' · ') : 'Cada paso conecta el trabajo del centro. Estos son tus accesos disponibles.'}</p></div>
+            <span className="status-badge"><span aria-hidden="true">●</span> Sesión iniciada</span>
+          </div>
           {cuenta.roles.length === 0 && <p className="info">Tu cuenta todavía no tiene roles asignados. Comunícate con la administración.</p>}
           <section className="process-panel" aria-labelledby="process-title">
             <h2 id="process-title">El recorrido del paciente</h2>
@@ -129,8 +135,10 @@ export function SessionView({ cuenta, onExit, onRefresh }: { cuenta: Cuenta; onE
               </button>
             </li>)}</ul> : <p className="info">No tienes secciones disponibles con los permisos actuales de tu cuenta.</p>}
           </section>
-          {cuenta.permisos.includes('CUENTAS_CONSULTAR') && <p className="permission-note">Tu cuenta tiene permiso para consultar cuentas de acceso.</p>}
-          <p className="access-help">Cierra tu sesión cuando termines, especialmente en equipos compartidos.</p>
+          <div className="home-notes">
+            {cuenta.permisos.includes('CUENTAS_CONSULTAR') && <p className="permission-note">Tu cuenta tiene permiso para consultar cuentas de acceso.</p>}
+            <p className="access-help">Cierra tu sesión cuando termines, especialmente en equipos compartidos.</p>
+          </div>
         </section>}
       </main>
     </div>

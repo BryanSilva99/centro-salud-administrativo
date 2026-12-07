@@ -22,6 +22,8 @@ describe('Acceso del personal', () => {
     const fetch = install(signedOut);
     render(<App />);
     await fill();
+    expect(screen.getByRole('link', { name: 'Centro de SaludSistema Administrativo' })).toBeVisible();
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
     expect(screen.getByLabelText('Contraseña')).toHaveAttribute('type', 'password');
     fireEvent.click(screen.getByRole('button', { name: 'Mostrar contraseña' }));
     expect(screen.getByLabelText('Contraseña')).toHaveAttribute('type', 'text');

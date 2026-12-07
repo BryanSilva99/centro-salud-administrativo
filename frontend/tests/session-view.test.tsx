@@ -85,6 +85,19 @@ describe('Estructura e Inicio por rol', () => {
     expect(within(proceso()[3]).getByText('Supervisa')).toBeVisible();
   });
 
+  it('adapta el contexto de bienvenida a los roles actuales sin cambiar los accesos', () => {
+    const { rerender } = render(<SessionView cuenta={cuenta} {...props} />);
+    const inicio = within(screen.getByRole('region', { name: 'Hola, equipo' }));
+    expect(inicio.getByText('Admisión y coordinación de citas')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Centro de SaludSistema administrativo' })).toBeVisible();
+    expect(inicio.queryByRole('img')).not.toBeInTheDocument();
+    rerender(<SessionView cuenta={{ ...cuenta, roles: ['ADM', 'CAJ', 'PRO'] }} {...props} />);
+    expect(inicio.getByText('Organización y supervisión del centro · Gestión de caja y cobros · Agenda y atención profesional')).toBeVisible();
+    expect(inicio.getAllByRole('button')).toHaveLength(3);
+    expect(screen.getByRole('heading', { name: 'Hola, equipo' })).toHaveAttribute('id', 'session-title');
+    expect(screen.getByRole('heading', { name: 'Hola, equipo' })).toHaveFocus();
+  });
+
   it('presenta la fecha de Lima en español y la renueva al cambiar de día', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-12-06T04:59:30Z'));
