@@ -25,10 +25,10 @@ Contrastes calculados con luminancia sRGB de los tokens usados: Surface/Primary 
 |---|---|
 | `frontend/src/features/identity/components/SessionView.tsx` | Grupos, cabecera, mapa del proceso, accesos rápidos y pie del sidebar |
 | `frontend/src/app/styles.css` | Familia única oscura y composición adaptable de estructura e Inicio; sin cambiar selectores propios de Caja |
-| `frontend/src/features/identity/components/SessionView.test.tsx` | 17 casos de navegación, permisos, tres estados del proceso, revocación de supervisión, fecha, foco, ausencia de solicitudes y Axe |
+| `frontend/tests/session-view.test.tsx` | 17 casos de navegación, permisos, tres estados del proceso, revocación de supervisión, fecha, foco, ausencia de solicitudes y Axe |
 | `docs/ui-ux/REDISENO_FASE_2.md` | Decisiones, evidencias y límites de esta fase |
 
-La prueba nueva está dentro de `frontend/src` para respetar el alcance de escritura autorizado. No se modificó ninguna prueba previa ni se debilitó ninguna aserción. Los textos existentes comprobados por login se mantienen o se trasladan a la cabecera con su mismo significado.
+La prueba se trasladó de `frontend/src` a `frontend/tests` y se ajustaron sus imports para mantener las dependencias de pruebas fuera del código compilado en Docker. No se debilitó ninguna aserción. Los textos existentes comprobados por login se mantienen o se trasladan a la cabecera con su mismo significado.
 
 ## Verificación inicial y límites
 

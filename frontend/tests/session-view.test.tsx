@@ -1,11 +1,11 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import axe from 'axe-core';
-import { SessionView } from './SessionView';
-import type { Cuenta, Permiso, Rol } from '../api/auth';
+import { SessionView } from '../src/features/identity/components/SessionView';
+import type { Cuenta, Permiso, Rol } from '../src/features/identity/api/auth';
 
 // La actividad de sesión se prueba en login.test.tsx; aquí no debe haber red.
-vi.mock('../hooks/useSessionActivity', () => ({ useSessionActivity: vi.fn() }));
+vi.mock('../src/features/identity/hooks/useSessionActivity', () => ({ useSessionActivity: vi.fn() }));
 
 const props = { onRefresh: vi.fn(), onExit: vi.fn() };
 const cuenta: Cuenta = { id: 'prueba', identificador: 'equipo', activa: true, roles: ['REC'], permisos: ['PACIENTES_GESTIONAR', 'CITAS_CONSULTAR'] };
