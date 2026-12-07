@@ -37,21 +37,23 @@ export function TurnoForm({ tipo, recursoId, onSaved, onExpired }: Props) {
     } finally { enviando.current = false; setBusy(false); }
   }
 
-  return <form aria-label="Nuevo turno" onSubmit={e => { e.preventDefault(); void guardar(); }}>
+  return <form className="panel-card resource-form" aria-label="Nuevo turno" onSubmit={e => { e.preventDefault(); void guardar(); }}>
     <h3>Nuevo turno</h3>
     <fieldset disabled={busy}><legend>Intervalo</legend>
-      <label htmlFor="turno-fecha">Fecha</label>
-      <input id="turno-fecha" type="date" required value={fecha} onChange={e => setFecha(e.target.value)} />
-      <label htmlFor="turno-inicio">Hora de inicio</label>
-      <input id="turno-inicio" type="time" required value={horaInicio} onChange={e => setHoraInicio(e.target.value)} />
-      <label htmlFor="turno-fin">Hora de fin</label>
-      <input id="turno-fin" type="time" required value={horaFin} onChange={e => setHoraFin(e.target.value)} />
-      <label htmlFor="turno-tipo">Tipo</label>
-      <select id="turno-tipo" value={tipoTurno} onChange={e => setTipoTurno(e.target.value as 'DISPONIBLE' | 'DESCANSO')}>
-        <option value="DISPONIBLE">Disponible</option>
-        <option value="DESCANSO">Descanso</option>
-      </select>
-      <p className="access-help">Dos turnos del mismo recurso y fecha no pueden superponerse, aunque sean de tipos distintos.</p>
+      <div className="field-grid">
+        <div><label htmlFor="turno-fecha">Fecha</label>
+        <input id="turno-fecha" type="date" required value={fecha} onChange={e => setFecha(e.target.value)} /></div>
+        <div><label htmlFor="turno-inicio">Hora de inicio</label>
+        <input id="turno-inicio" type="time" required value={horaInicio} onChange={e => setHoraInicio(e.target.value)} /></div>
+        <div><label htmlFor="turno-fin">Hora de fin</label>
+        <input id="turno-fin" type="time" required value={horaFin} onChange={e => setHoraFin(e.target.value)} /></div>
+        <div><label htmlFor="turno-tipo">Tipo</label>
+        <select id="turno-tipo" value={tipoTurno} onChange={e => setTipoTurno(e.target.value as 'DISPONIBLE' | 'DESCANSO')}>
+          <option value="DISPONIBLE">Disponible</option>
+          <option value="DESCANSO">Descanso</option>
+        </select>
+        <p className="access-help">Dos turnos del mismo recurso y fecha no pueden superponerse, aunque sean de tipos distintos.</p></div>
+      </div>
     </fieldset>
     {error && <p role="alert" className="error">{error}</p>}
     <button className="primary-button" disabled={busy}>{busy ? 'Guardando turno…' : 'Crear turno'}</button>

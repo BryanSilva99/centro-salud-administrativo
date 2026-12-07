@@ -1,6 +1,6 @@
 # Arquitectura vigente
 
-Estado: implementada y desplegada en Render, 5 de diciembre de 2026.
+Estado: implementada y desplegada en Dokploy (VPS), 6 de diciembre de 2026. Render Free queda como alternativa evaluada.
 
 Este documento resume la arquitectura. La referencia vigente es el [ADD final](07_ADD_FINAL.md): decisiones concretadas, vistas de despliegue y módulos y evaluación de escenarios. El [ADD — Primera iteración](05_ADD_ITERACION_1.md) conserva drivers, escenarios y justificación inicial.
 
@@ -22,7 +22,7 @@ flowchart LR
     A -.->|OTLP: trazas y métricas filtradas| O[SigNoz Cloud]
 ```
 
-Los tres contenedores corren en Render (plan Free, Oregon), definidos en `render.yaml`. La base de datos no admite conexiones externas.
+Los tres contenedores corren en un VPS administrado con Dokploy, definidos en `compose.dokploy.yaml`; solo nginx tiene dominio público (https://centro-salud.ryodev.me) y ni la API ni la base de datos publican puertos. La variante para Render Free está en `render.yaml`.
 
 La interfaz React reemplaza a Flutter. Se elimina la CLI administrativa. Las funciones de administración del negocio se realizan desde la web mediante operaciones autorizadas de la API.
 

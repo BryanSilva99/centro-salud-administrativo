@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import axe from 'axe-core';
 import { EditarPacienteForm } from '../src/features/administration/components/EditarPacienteForm';
@@ -52,7 +52,13 @@ describe('Edición y búsqueda de pacientes',()=>{
     fireEvent.change(screen.getByLabelText('Documento, nombre o código'),{target:{value:'Quispe'}});
     fireEvent.click(screen.getByRole('button',{name:'Buscar'}));
     expect(await screen.findByRole('button',{name:'P00000002 · Luis Quispe'})).toBeVisible();
-    fireEvent.click(screen.getByRole('button',{name:'P00000001 · Ana Quispe'}));
+    const table = screen.getByRole('table', { name: 'Pacientes encontrados en esta página' });
+    expect(within(table).getAllByRole('columnheader').map(cell => cell.textContent)).toEqual(['Código', 'Nombre', 'Documento', 'Acción']);
+    expect(within(table).getAllByText('DNI · 12345678')).toHaveLength(2);
+    expect(screen.getByText('2 resultados en esta página · Hay más en la página siguiente.')).toBeVisible();
+    const action = screen.getByRole('button',{name:'P00000001 · Ana Quispe'});
+    fireEvent.click(action);
+    expect(action).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('form',{name:'Editar P00000001'})).toBeVisible();
     expect(screen.getByRole('button',{name:'Página siguiente'})).toBeEnabled();
   });

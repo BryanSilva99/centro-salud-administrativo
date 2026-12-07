@@ -55,7 +55,7 @@ export function ProfesionalForm({ ficha, onSaved, onReload, onExpired }: Props) 
   }
 
   const titulo = ficha ? `Editar ${ficha.identificacion}` : 'Nueva ficha profesional';
-  return <form aria-label={titulo} onSubmit={e => { e.preventDefault(); void guardar(); }}>
+  return <form className="panel-card resource-form" aria-label={titulo} onSubmit={e => { e.preventDefault(); void guardar(); }}>
     <h3>{titulo}</h3>
     <fieldset disabled={busy || conflicto}><legend>Profesional</legend>
       <label htmlFor="profesional-identificacion">Identificación</label>
@@ -65,11 +65,11 @@ export function ProfesionalForm({ ficha, onSaved, onReload, onExpired }: Props) 
       <label htmlFor="profesional-funcion">Especialidad o función</label>
       <input id="profesional-funcion" required maxLength={100} autoComplete="off" value={funcion} onChange={e => setFuncion(e.target.value)} />
       {ficha && <label className="role-option"><input type="checkbox" checked={activa} onChange={e => setActiva(e.target.checked)} />Ficha activa</label>}
-      {ficha && !activa && <p className="notice">Un profesional inactivo no podrá recibir nuevas reservas.</p>}
+      {ficha && !activa && <p className="warning">Un profesional inactivo no podrá recibir nuevas reservas.</p>}
     </fieldset>
     <fieldset disabled={busy || conflicto}><legend>Servicios habilitados</legend>
       {servicios === null && <p role="status">Cargando servicios…</p>}
-      {servicios?.length === 0 && <p className="notice">Todavía no hay servicios registrados.</p>}
+      {servicios?.length === 0 && <p className="info">Todavía no hay servicios registrados.</p>}
       {servicios?.map(s => <label className="role-option" key={s.id}>
         <input type="checkbox" checked={seleccionados.includes(s.id)} onChange={() => alternar(s.id)} />{s.nombre}
       </label>)}

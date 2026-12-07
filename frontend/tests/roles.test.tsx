@@ -23,6 +23,16 @@ async function seleccionar() {
   await screen.findByRole('checkbox', { name: 'Caja' });
 }
 describe('Administración de roles', () => {
+  it('muestra los roles asignados como etiquetas en español y conserva la selección', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => response(200, { elementos: [{ ...cuenta, roles: ['ADM', 'REC', 'CAJ', 'PRO'] }, { ...cuenta, id: 'sin-roles', identificador: 'sinroles', roles: [] }], hayMas: false })));
+    render(<RolesPanel onRefresh={vi.fn()} onExpired={vi.fn()} />);
+    const table = await screen.findByRole('table');
+    expect(within(table).getAllByRole('listitem').map(item => item.textContent)).toEqual(['Administrador del centro', 'Recepción / admisión', 'Caja', 'Profesional de salud']);
+    expect(within(table).getByText('Sin roles')).toBeVisible();
+    expect(within(table).getByRole('button', { name: 'recepcion · Activa' })).toBeVisible();
+    expect((await axe.run(table, { rules: { 'color-contrast': { enabled: false } } })).violations).toEqual([]);
+  });
+
   it('envía la versión y CSRF, muestra auditoría y actualiza la sesión', async () => {
     const save = vi.fn((options: RequestInit) => {
       expect(options.headers).toMatchObject({ 'X-CSRF-TOKEN': 'csrf-prueba' });

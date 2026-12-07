@@ -141,9 +141,9 @@ async function ejecutar() {
   const rec = await sesion('REC', base.origin);
   const page = rec.page;
   await page.getByRole('button', { name: 'Buscar pacientes', exact: true }).click();
-  await visible(page.getByRole('list', { name: 'Pacientes', exact: true }));
+  await visible(page.getByRole('table', { name: 'Pacientes encontrados en esta página', exact: true }));
   await auditar(page, 'pacientes-lista', 'REC');
-  await page.getByRole('list', { name: 'Pacientes', exact: true }).getByRole('button').filter({ hasText: 'Paciente Ficticio 01' }).click();
+  await page.getByRole('table', { name: 'Pacientes encontrados en esta página', exact: true }).getByRole('button', { name: /Paciente Ficticio 01/ }).click();
   await visible(page.getByRole('heading', { name: /^Editar paciente/ }));
   await auditar(page, 'pacientes-edicion', 'REC');
   await page.getByRole('button', { name: 'Registrar paciente', exact: true }).click();
@@ -164,7 +164,7 @@ async function ejecutar() {
   await auditar(page, 'pacientes-registro-resultado', 'REC');
 
   await agenda(page);
-  await visible(page.locator('.appointment-card').first());
+  await visible(page.getByRole('table', { name: /^Citas del/ }).getByRole('row').nth(1));
   await auditar(page, 'agenda', 'REC');
   await page.getByRole('button', { name: 'Reprogramar', exact: true }).first().click();
   await visible(page.getByRole('dialog'));
@@ -207,7 +207,7 @@ async function ejecutar() {
   const citaPropia = await response.json();
   await visible(page.getByRole('status').filter({ hasText: 'La cita se programó correctamente.' }));
   await auditar(page, 'citas-programacion-resultado', 'REC');
-  await page.getByRole('tab', { name: 'Dashboard', exact: true }).click();
+  await page.getByRole('tab', { name: 'Resumen del día', exact: true }).click();
   await visible(page.getByText('Total de citas', { exact: true }));
   await auditar(page, 'dashboard-rec', 'REC');
   await salir(rec);
@@ -215,7 +215,7 @@ async function ejecutar() {
   const pro = await sesion('PRO', base.origin);
   await agenda(pro.page);
   await auditar(pro.page, 'agenda-pro', 'PRO');
-  await pro.page.getByRole('tab', { name: 'Atención', exact: true }).click();
+  await pro.page.getByRole('tab', { name: 'Sala de espera y atención', exact: true }).click();
   await listo(pro.page);
   await auditar(pro.page, 'atencion-pro', 'PRO');
   await salir(pro);

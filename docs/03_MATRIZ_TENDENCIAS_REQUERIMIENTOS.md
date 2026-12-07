@@ -106,12 +106,12 @@ Desde React: registrar paciente, reservar, reprogramar, registrar llegada, inici
 
 | Evidencia | Diseño | Implementación | Verificación | Resultado y ubicación |
 |---|---|---|---|---|
-| EV-01 / T-01 | Sí | Sí | Sí | Siete casos de acceso permitido/denegado en pruebas HTTP con PostgreSQL; cookie segura y BD sin acceso externo en Render. [EV-01](08_EVIDENCIAS_TENDENCIAS.md#ev-01--zero-trust-architecture) |
+| EV-01 / T-01 | Sí | Sí | Sí | Siete casos de acceso permitido/denegado en pruebas HTTP con PostgreSQL; cookie segura y API y BD sin puertos públicos en Dokploy (en Render, BD sin acceso externo). [EV-01](08_EVIDENCIAS_TENDENCIAS.md#ev-01--zero-trust-architecture) |
 | EV-02 / T-02 | Sí | Sí | Sí | PIT 98,98 % (98 mutantes) y 98,55 % (138 mutantes). [MUTATION_TESTING](MUTATION_TESTING.md) |
 | EV-03 / T-03 | Sí | Sí | Sí | Siete tareas de código con Codex, revisión y correcciones registradas. [EV-03](08_EVIDENCIAS_TENDENCIAS.md#ev-03--desarrollo-asistido-con-openai-codex) |
 | EV-04 / T-04 | Sí | Sí | Parcial | Axe en Chromium: *serious* 26 → 0 en 26 estados. Pendiente: Firefox y checklist manual completa. [ACCESIBILIDAD_AXE](ACCESIBILIDAD_AXE.md) |
 | EV-05 / T-05 | Sí | Sí | Sí | Trazas `cita.programar` / `pago.registrar` en SigNoz Cloud sin datos personales. [OBSERVABILIDAD_SIGNOZ](OBSERVABILIDAD_SIGNOZ.md) |
-| EV-06 / T-06 | Sí | Sí | Sí | Flujo completo en https://centro-salud-web.onrender.com y pruebas de interfaz. [EV-06](08_EVIDENCIAS_TENDENCIAS.md#ev-06--react) |
+| EV-06 / T-06 | Sí | Sí | Sí | Flujo completo en https://centro-salud.ryodev.me y pruebas de interfaz. [EV-06](08_EVIDENCIAS_TENDENCIAS.md#ev-06--react) |
 
 Desviaciones respecto al diseño: EV-01 usa una sola credencial de BD (limitación del plan Free); EV-05 no instrumenta JDBC por privacidad; EV-04 no incluye Firefox. Todas están justificadas en sus documentos.
 

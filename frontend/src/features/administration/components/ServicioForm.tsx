@@ -53,7 +53,7 @@ export function ServicioForm({ servicio, onSaved, onReload, onExpired }: Props) 
   }
 
   const titulo = servicio ? `Editar ${servicio.nombre}` : 'Nuevo servicio';
-  return <form aria-label={titulo} onSubmit={e => { e.preventDefault(); void guardar(); }}>
+  return <form className="panel-card resource-form" aria-label={titulo} onSubmit={e => { e.preventDefault(); void guardar(); }}>
     <h3>{titulo}</h3>
     <fieldset disabled={busy || conflicto}><legend>Servicio</legend>
       <label htmlFor="servicio-nombre">Nombre del servicio</label>
@@ -62,7 +62,7 @@ export function ServicioForm({ servicio, onSaved, onReload, onExpired }: Props) 
       <input id="servicio-duracion" type="number" required min={1} max={480} step={1} value={duracion} onChange={e => setDuracion(e.target.value)} aria-describedby="servicio-duracion-ayuda" />
       <p id="servicio-duracion-ayuda" className="access-help">Entre 1 y 480 minutos. Cambiarla no modifica citas ya reservadas.</p>
       {servicio && <label className="role-option"><input type="checkbox" checked={activo} onChange={e => setActivo(e.target.checked)} />Servicio activo</label>}
-      {servicio && !activo && <p className="notice">Un servicio inactivo no podrá recibir nuevas reservas.</p>}
+      {servicio && !activo && <p className="warning">Un servicio inactivo no podrá recibir nuevas reservas.</p>}
     </fieldset>
     {filas.map((fila, indice) => <fieldset key={fila.clave} disabled={busy || conflicto}>
       <legend>Modalidad {indice + 1}</legend>
@@ -74,7 +74,7 @@ export function ServicioForm({ servicio, onSaved, onReload, onExpired }: Props) 
         value={fila.conCargo ? fila.tarifa : '0.00'} onChange={e => cambiar(fila.clave, { tarifa: e.target.value })} aria-describedby={`modalidad-tarifa-ayuda-${fila.clave}`} />
       <p id={`modalidad-tarifa-ayuda-${fila.clave}`} className="access-help">{fila.conCargo ? 'Mayor que cero, hasta 2 decimales. Ej.: 40.50' : 'Sin cargo: el importe es S/ 0.00.'}</p>
       <label className="role-option"><input type="checkbox" checked={fila.activa} onChange={e => cambiar(fila.clave, { activa: e.target.checked })} />Modalidad activa</label>
-      {fila.id === null && filas.length > 1 && <button type="button" onClick={() => setFilas(actuales => actuales.filter(f => f.clave !== fila.clave))}>Quitar modalidad {indice + 1}</button>}
+      {fila.id === null && filas.length > 1 && <button className="danger-button" type="button" onClick={() => setFilas(actuales => actuales.filter(f => f.clave !== fila.clave))}>Quitar modalidad {indice + 1}</button>}
     </fieldset>)}
     <button type="button" disabled={busy || conflicto} onClick={() => setFilas(actuales => [...actuales, nuevaFila()])}>Agregar modalidad</button>
     <p className="access-help">Cambiar una tarifa no modifica citas ni cargos ya registrados. Las modalidades guardadas se desactivan en lugar de quitarse.</p>

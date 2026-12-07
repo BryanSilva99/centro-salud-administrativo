@@ -1,0 +1,111 @@
+/* Composición de caja sobre los tokens y controles compartidos de la fase 1. */
+.billing-panel .billing-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: var(--space-4);
+  margin-block: var(--space-6);
+}
+.billing-panel .billing-summary-card {
+  min-width: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+.billing-panel .billing-summary-card h2 {
+  color: var(--muted);
+  font-size: var(--font-label);
+}
+.billing-panel .billing-metric {
+  font-size: var(--font-metric);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: var(--space-2);
+}
+.billing-panel .billing-help { color: var(--muted); }
+.billing-panel .billing-summary-card > :last-child { margin-bottom: 0; }
+.billing-panel .billing-toolbar {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+.billing-panel .billing-toolbar label { margin: 0; }
+.billing-panel .billing-toolbar button { margin: 0; }
+.billing-panel .billing-selection,
+.billing-panel .billing-close-detail {
+  margin-top: var(--space-5);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border);
+}
+.billing-panel .billing-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+}
+.billing-panel .billing-totals > div { padding: var(--space-3); }
+.billing-panel .billing-totals dt { color: var(--muted); font-size: var(--font-label); }
+.billing-panel .billing-totals dd {
+  margin: var(--space-2) 0 0;
+  text-align: right;
+  font-size: var(--font-section);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.billing-panel .billing-totals .billing-balance {
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-field);
+  background: var(--warning-subtle);
+  color: var(--warning);
+}
+.billing-panel .billing-totals .billing-balance--settled {
+  border-color: var(--success);
+  color: var(--success);
+  background: var(--success-subtle);
+}
+.billing-panel .billing-balance dt { color: inherit; font-weight: var(--weight-semibold); }
+.billing-panel .billing-balance dd { font-size: var(--font-metric); }
+.billing-panel .billing-payment-form {
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--primary);
+  border-radius: var(--radius-panel);
+  background: var(--info-subtle);
+}
+.billing-panel .billing-payment-help {
+  margin: var(--space-2) 0 0;
+  color: var(--primary);
+  font-size: var(--font-label);
+}
+.billing-panel .billing-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-badge);
+  font-size: var(--font-xs);
+  font-weight: var(--weight-medium);
+}
+.billing-panel .billing-badge--success { color: var(--success); background: var(--success-subtle); }
+.billing-panel .billing-badge--warning { color: var(--warning); background: var(--warning-subtle); }
+.billing-panel .billing-badge--danger { color: var(--danger); background: var(--danger-subtle); }
+.billing-panel .billing-badge--info { color: var(--info); background: var(--info-subtle); }
+.billing-panel .billing-badge--neutral { color: var(--primary); background: var(--border); }
+.billing-panel .billing-table { max-width: 100%; }
+.billing-panel caption {
+  text-align: left;
+  color: var(--muted);
+  font-size: var(--font-label);
+  padding-block: var(--space-3);
+}
+.billing-panel th[scope='row'] {
+  background: transparent;
+  color: inherit;
+  font-weight: var(--weight-semibold);
+}
+.billing-panel .amount { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.billing-panel .billing-selected-row { background: var(--info-subtle); }
+.billing-panel .billing-selected-row > :first-child { border-left: 3px solid var(--primary); }
+.billing-panel button[aria-pressed='true'] { border: 2px solid var(--primary); }
+.billing-panel :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }

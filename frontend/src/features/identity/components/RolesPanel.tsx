@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { auth, type Cuenta, type Rol } from '../api/auth';
 import { rolesApi, type CuentaRoles, type Cambio, type Pagina } from '../api/roles';
 import { ApiError } from '../../../shared/api/http';
-const nombres: Record<Rol, string> = { REC: 'Recepción / admisión', CAJ: 'Caja', ADM: 'Administrador del centro', PRO: 'Profesional de salud' };
+import { nombresRoles as nombres } from '../lib/roleLabels';
 const vacia = { elementos: [], hayMas: false };
 export function RolesPanel({ onRefresh, onExpired, gestionarCuentas = false }: { gestionarCuentas?: boolean; onRefresh: (cuenta: Cuenta) => void; onExpired: () => void }) {
   const [creando, setCreando] = useState(false);
@@ -96,12 +96,12 @@ export function RolesPanel({ onRefresh, onExpired, gestionarCuentas = false }: {
     </form>
     <div className="table-card">
       <h2>Cuentas de personal</h2>
-      {listLoading ? <p role="status">Cargando cuentas…</p> : listError ? <p>No se pudo cargar el directorio. Vuelve a buscar para reintentar.</p> : lista.elementos.length === 0 ? <p className="notice" role="status">No hay cuentas que coincidan con la búsqueda.</p> : <div className="table-scroll"><table>
+      {listLoading ? <p role="status">Cargando cuentas…</p> : listError ? <p>No se pudo cargar el directorio. Vuelve a buscar para reintentar.</p> : lista.elementos.length === 0 ? <p className="info" role="status">No hay cuentas que coincidan con la búsqueda.</p> : <div className="table-scroll"><table>
         <caption className="sr-only">Cuentas de personal y roles asignados</caption>
         <thead><tr><th scope="col">Identificador</th><th scope="col">Roles asignados</th><th scope="col">Ficha profesional</th><th scope="col">Estado</th></tr></thead>
         <tbody>{lista.elementos.map(c => <tr key={c.id}>
           <td><button className="account-link" type="button" disabled={busy} aria-label={`${c.identificador} · ${c.activa ? 'Activa' : 'Inactiva'}`} onClick={() => { setId(c.id); setPaginaAudit(0); setPaginaCuenta(0); setNotice(''); }}>{c.identificador}</button></td>
-          <td>{c.roles.join(' · ') || 'Sin roles'}</td><td>{c.profesionalId ? 'Vinculada' : 'Sin vínculo'}</td><td><span className={`status-badge ${c.activa ? '' : 'inactive'}`}>{c.activa ? 'Activa' : 'Inactiva'}</span></td>
+          <td>{c.roles.length ? <ul className="role-list">{c.roles.map(rol => <li key={rol}>{nombres[rol]}</li>)}</ul> : 'Sin roles'}</td><td>{c.profesionalId ? 'Vinculada' : 'Sin vínculo'}</td><td><span className={`status-badge ${c.activa ? '' : 'inactive'}`}>{c.activa ? 'Activa' : 'Inactiva'}</span></td>
         </tr>)}</tbody>
       </table></div>}
     </div>
@@ -119,7 +119,7 @@ export function RolesPanel({ onRefresh, onExpired, gestionarCuentas = false }: {
       <fieldset disabled={busy || conflicto}><legend>Roles de la cuenta</legend>
         {(Object.keys(nombres) as Rol[]).map(rol => <label className="role-option" key={rol}><input type="checkbox" checked={roles.includes(rol)} onChange={e => setRoles(actuales => e.target.checked ? [...actuales, rol] : actuales.filter(r => r !== rol))} />{nombres[rol]}</label>)}
       </fieldset>
-      {roles.length === 0 && <p className="notice">Sin roles, esta cuenta podrá iniciar sesión pero no acceder a funciones de negocio.</p>}
+      {roles.length === 0 && <p className="warning">Sin roles, esta cuenta podrá iniciar sesión pero no acceder a funciones de negocio.</p>}
       <button className="primary-button" disabled={busy || conflicto || [...roles].sort().join() === [...cuenta.roles].sort().join()}>{busy ? 'Guardando…' : 'Guardar roles'}</button>
     </form>}
     {cuenta && gestionarCuentas && (cuenta.roles.includes('PRO') || cuenta.profesionalId) && <VinculoProfesional key={`vinculo-${cuenta.id}-${cuenta.version}-${revision}`} cuenta={cuenta} busy={busy} onBusy={setBusy} onSaved={cuentaGuardada} onExpired={onExpired} />}

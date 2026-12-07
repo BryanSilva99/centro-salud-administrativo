@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import '../appointments.css';
+import { Icon } from '../../../shared/ui/Icon';
 import { ApiError } from '../../../shared/api/http';
 import { type Cuenta } from '../../identity/api/auth';
 import { appointments, type Atencion, type Cita, type Contexto, type Dashboard, type Horario } from '../api/appointments';
@@ -16,12 +18,15 @@ const localDateOf = (value: string) => {
 };
 const time = (value: string) => new Intl.DateTimeFormat('es-PE', { timeZone: CENTRO, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(value));
 const dateTime = (value: string | null | undefined) => value ? `${localDateOf(value)} ${time(value)}` : '—';
-const money = (value: number) => `S/ ${value.toFixed(2)}`;
+const readableDate = (value: string) => value ? new Intl.DateTimeFormat('es-PE', { timeZone: CENTRO, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${value}T12:00:00-05:00`)) : 'Elige una fecha';
+const money = (value: number) => new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' }).format(value);
 const statusLabel: Record<string, string> = { PROGRAMADA: 'Programada', EN_ESPERA: 'En espera', EN_ATENCION: 'En atención', ATENDIDA: 'Atendida', CANCELADA: 'Cancelada', AUSENTE: 'Ausente' };
 const statusKeys = ['PROGRAMADA', 'EN_ESPERA', 'EN_ATENCION', 'ATENDIDA', 'CANCELADA', 'AUSENTE'];
 
 type Booking = { pacienteId: string; profesionalId: string; servicioId: string; consultorioId: string; modalidad: string; fecha: string; hora: string };
 type View = 'agenda' | 'atencion' | 'dashboard';
+const tabs: { id: View; label: string }[] = [{ id: 'agenda', label: 'Agenda' }, { id: 'atencion', label: 'Sala de espera y atención' }, { id: 'dashboard', label: 'Resumen del día' }];
+
 type ClosureAction = 'cancelar' | 'ausencia' | 'retiro';
 
 export function AppointmentsWorkspace({ cuenta, onExit }: { cuenta: Cuenta; onExit: (message: string) => void }) {
@@ -49,6 +54,9 @@ export function AppointmentsWorkspace({ cuenta, onExit }: { cuenta: Cuenta; onEx
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [reload, setReload] = useState(0);
+  const [loadedScope, setLoadedScope] = useState({ agenda: '', atencion: '', dashboard: '' });
+  const scope = JSON.stringify([date, filterProfessional, filterService, filterRoom, reload]);
+  const attentionScope = JSON.stringify([date, filterProfessional, reload]);
   const [now, setNow] = useState(() => Date.now());
   const title = useRef<HTMLHeadingElement>(null);
   const dialogTitle = useRef<HTMLHeadingElement>(null);
@@ -91,7 +99,7 @@ export function AppointmentsWorkspace({ cuenta, onExit }: { cuenta: Cuenta; onEx
     const controller = new AbortController();
     setLoadingAgenda(true);
     appointments.agenda({ fecha: date, profesionalId: filterProfessional || undefined, servicioId: filterService || undefined, consultorioId: filterRoom || undefined }, controller.signal)
-      .then(value => { if (!controller.signal.aborted) setAgenda(Array.isArray(value) ? value : []); })
+      .then(value => { if (!controller.signal.aborted) { setAgenda(Array.isArray(value) ? value : []); setLoadedScope(current => ({ ...current, agenda: scope })); } })
       .catch(failure => { if (!controller.signal.aborted) handleFailure(failure, expired, setError, 'No pudimos actualizar la agenda.'); })
       .finally(() => { if (!controller.signal.aborted) setLoadingAgenda(false); });
     return () => controller.abort();
@@ -102,7 +110,7 @@ export function AppointmentsWorkspace({ cuenta, onExit }: { cuenta: Cuenta; onEx
     const controller = new AbortController();
     setLoadingAttention(true);
     appointments.atencion({ fecha: date, profesionalId: filterProfessional || undefined }, controller.signal)
-      .then(value => { if (!controller.signal.aborted) setAttention(value); })
+      .then(value => { if (!controller.signal.aborted) { setAttention(value); setLoadedScope(current => ({ ...current, atencion: attentionScope })); } })
       .catch(failure => { if (!controller.signal.aborted) handleFailure(failure, expired, setError, 'No pudimos cargar la sala de espera.'); })
       .finally(() => { if (!controller.signal.aborted) setLoadingAttention(false); });
     return () => controller.abort();
@@ -113,7 +121,7 @@ export function AppointmentsWorkspace({ cuenta, onExit }: { cuenta: Cuenta; onEx
     const controller = new AbortController();
     setLoadingDashboard(true);
     appointments.dashboard({ fecha: date, profesionalId: filterProfessional || undefined, servicioId: filterService || undefined, consultorioId: filterRoom || undefined }, controller.signal)
-      .then(value => { if (!controller.signal.aborted) setDashboard(value); })
+      .then(value => { if (!controller.signal.aborted) { setDashboard(value); setLoadedScope(current => ({ ...current, dashboard: scope })); } })
       .catch(failure => { if (!controller.signal.aborted) handleFailure(failure, expired, setError, 'No pudimos cargar el dashboard.'); })
       .finally(() => { if (!controller.signal.aborted) setLoadingDashboard(false); });
     return () => controller.abort();
@@ -236,48 +244,169 @@ export function AppointmentsWorkspace({ cuenta, onExit }: { cuenta: Cuenta; onEx
     <label>Profesional<select value={filterProfessional} onChange={event => setFilterProfessional(event.target.value)}><option value="">Todos</option>{context?.profesionales.map(item => <option key={item.id} value={item.id}>{item.nombre}</option>)}</select></label>
   </div>;
 
-  const renderAppointment = (cita: Cita, actions = true) => {
+  const renderAppointment = (cita: Cita) => {
     const isToday = date === localDate() && localDateOf(cita.inicio) === date;
-    return <article className="appointment-card" key={cita.id}>
-      <div className="appointment-time"><strong>{time(cita.inicio)}</strong><span>{time(cita.fin)}</span></div>
-      <div className="appointment-info"><div className="appointment-topline"><strong>{cita.paciente}</strong><span className={`state-badge state-${cita.estado.toLowerCase()}`}>{statusLabel[cita.estado] || cita.estado}</span></div><p>{cita.servicio} · {cita.profesional}</p><small>{cita.consultorio} · {cita.modalidadNombre} · {money(cita.importe)}</small>{cita.llegadaEn && <small className="event-time">Llegada: {dateTime(cita.llegadaEn)}</small>}{cita.tipoCierre && <small className="event-time">{closureLabel(cita.tipoCierre)}{cita.cerradaEn ? ` · ${dateTime(cita.cerradaEn)}` : ''}{cita.motivoCierre ? ` · ${cita.motivoCierre}` : ''}</small>}</div>
-      {actions && <div className="appointment-actions">
-        {cita.estado === 'PROGRAMADA' && can('REPROGRAMAR') && <button type="button" className="link-button" disabled={busy} onClick={() => openReprogram(cita)}>Reprogramar</button>}
-        {cita.estado === 'PROGRAMADA' && isToday && can('REGISTRAR_LLEGADA') && <button type="button" className="link-button" disabled={busy} onClick={() => transition(cita, 'llegada', `¿Registrar la llegada de ${cita.paciente}?`, 'La llegada se registró correctamente.')}>Registrar llegada</button>}
-        {cita.estado === 'PROGRAMADA' && can('CANCELAR') && <button type="button" className="link-button" disabled={busy} onClick={() => openClosure(cita, 'cancelar')}>Cancelar cita</button>}
-        {cita.estado === 'PROGRAMADA' && hasEnded(cita, now) && can('REGISTRAR_AUSENCIA') && <button type="button" className="link-button" disabled={busy} onClick={() => openClosure(cita, 'ausencia')}>Registrar ausencia</button>}
-      </div>}
-    </article>;
+    return <tr key={cita.id}>
+      <td className="appointment-hours">{time(cita.inicio)}–{time(cita.fin)}</td>
+      <th scope="row">{cita.paciente}{cita.llegadaEn && <small className="event-time">Llegada: {dateTime(cita.llegadaEn)}</small>}</th>
+      <td>{cita.servicio}<small className="event-time">{cita.profesional}</small></td>
+      <td>{cita.consultorio}</td><td>{cita.modalidadNombre}</td><td className="amount">{money(cita.importe)}</td>
+      <td><span className={`state-badge state-${cita.estado.toLowerCase()}`}>{statusLabel[cita.estado] || cita.estado}</span>{cita.tipoCierre && <small className="event-time">{closureLabel(cita.tipoCierre)}{cita.cerradaEn ? ` · ${dateTime(cita.cerradaEn)}` : ''}{cita.motivoCierre ? ` · ${cita.motivoCierre}` : ''}</small>}</td>
+      <td><div className="appointment-actions">
+        {cita.estado === 'PROGRAMADA' && can('REPROGRAMAR') && <button type="button" className="secondary-button" disabled={busy} onClick={() => openReprogram(cita)}>Reprogramar</button>}
+        {cita.estado === 'PROGRAMADA' && isToday && can('REGISTRAR_LLEGADA') && <button type="button" className="secondary-button" disabled={busy} onClick={() => transition(cita, 'llegada', `¿Registrar la llegada de ${cita.paciente}?`, 'La llegada se registró correctamente.')}>Registrar llegada</button>}
+        {cita.estado === 'PROGRAMADA' && can('CANCELAR') && <button type="button" className="danger-button" disabled={busy} onClick={() => openClosure(cita, 'cancelar')}>Cancelar cita</button>}
+        {cita.estado === 'PROGRAMADA' && hasEnded(cita, now) && can('REGISTRAR_AUSENCIA') && <button type="button" className="danger-button" disabled={busy} onClick={() => openClosure(cita, 'ausencia')}>Registrar ausencia</button>}
+      </div></td>
+    </tr>;
   };
 
+  // La sala filtra por profesional; la agenda y el resumen también por servicio y consultorio.
+  const agendaReady = !loading && !loadingAgenda && loadedScope.agenda === scope;
+  const attentionReady = !loadingAttention && loadedScope.atencion === attentionScope;
+  const dashboardReady = !loadingDashboard && loadedScope.dashboard === scope;
+  const counts: Record<string, number | null | undefined> = {
+    TOTAL: agendaReady ? agenda.length : null,
+    ...Object.fromEntries(statusKeys.map(status => [status, agendaReady ? agenda.filter(cita => cita.estado === status).length : null])),
+  };
+  let summaryContext = 'Agenda · según filtros aplicados';
+  if (view === 'dashboard') {
+    summaryContext = 'Resumen · según filtros aplicados';
+    counts.TOTAL = dashboardReady ? dashboard?.total : null;
+    statusKeys.forEach(status => { counts[status] = dashboardReady ? dashboard?.porEstado[status] || 0 : null; });
+  } else if (view === 'atencion') {
+    summaryContext = 'según filtros aplicados: total y atendidas de agenda; espera y atención según profesional';
+    counts.EN_ESPERA = attentionReady ? attention?.enEspera.length : null;
+    counts.EN_ATENCION = attentionReady ? attention?.enAtencion.length : null;
+  }
+  const summary = [
+    { key: 'TOTAL', label: 'Citas del día' },
+    { key: 'EN_ESPERA', label: 'En espera' },
+    { key: 'EN_ATENCION', label: 'En atención' },
+    { key: 'ATENDIDA', label: 'Atendidas' },
+  ].map(item => ({
+    ...item,
+    value: counts[item.key],
+  }));
+  const selectedMode = selectedService?.modalidades.find(item => item.codigo === booking.modalidad);
+  const subtitle = cuenta.roles.includes('REC')
+    ? 'Programa citas, registra llegadas y organiza la espera del centro.'
+    : cuenta.roles.includes('PRO') ? 'Consulta tu agenda y gestiona la atención de tus citas asignadas.'
+      : cuenta.roles.includes('ADM') ? 'Supervisa la agenda, la espera y los estados de las citas del centro.'
+        : 'Consulta la agenda y las acciones disponibles para tu cuenta.';
+
   return <section className="appointments-workspace" aria-labelledby="citas-title">
-    <div className="workspace-header"><div><p className="eyebrow">Agenda operativa</p><h1 id="citas-title" tabIndex={-1} ref={title}>Hola, {cuenta.identificador}</h1><p className="intro">Programa, recibe y organiza las citas del centro de salud.</p></div></div>
+    <header className="appointments-heading"><h1 id="citas-title" tabIndex={-1} ref={title}>Agenda y citas</h1><p className="intro">{subtitle}</p></header>
     {notice && <p className="notice" role="status">{notice}</p>}
     {error && <p className="error" role="alert" tabIndex={-1}>{error}</p>}
-    <nav className="workspace-tabs" role="tablist" aria-label="Secciones de citas">
-      <button role="tab" type="button" className={view === 'agenda' ? 'active' : ''} aria-selected={view === 'agenda'} onClick={() => setView('agenda')}>Agenda</button>
-      <button role="tab" type="button" className={view === 'atencion' ? 'active' : ''} aria-selected={view === 'atencion'} onClick={() => setView('atencion')}>Atención</button>
-      <button role="tab" type="button" className={view === 'dashboard' ? 'active' : ''} aria-selected={view === 'dashboard'} onClick={() => setView('dashboard')}>Dashboard</button>
-    </nav>
+    <div className="appointments-summary" role="group" aria-label="Resumen de citas" aria-describedby="citas-summary-context">
+      <p id="citas-summary-context" className="appointments-summary-context"><time dateTime={date}>{readableDate(date)}</time> · {summaryContext}</p>
+      <div className="appointments-summary-cards">
+        {summary.map(item => <div className="appointments-summary-card" key={item.key}><h2>{item.label}</h2><p className="appointments-metric">{item.value ?? '—'}</p></div>)}
+      </div>
+    </div>
+    <section className="appointment-cycle" aria-labelledby="cycle-title"><h2 id="cycle-title">Ciclo de la cita</h2>
+      <ol>{statusKeys.slice(0, 4).map((status, index) => <li key={status}><span className={`state-badge state-${status.toLowerCase()}`}>{statusLabel[status]}</span>{index < 3 && <span aria-hidden="true">→</span>}</li>)}</ol>
+      <p>Cierres: <span className="state-badge state-cancelada">Cancelada</span> / <span className="state-badge state-ausente">Ausente</span> / <span className="state-badge state-cancelada">Retiro</span></p>
+      <small className="sr-only">Admisión → Llegada y espera → Atención → Caja. El retiro cierra una cita en espera.</small>
+    </section>
+    <div className="workspace-tabs" role="tablist" aria-label="Secciones de citas">
+      {tabs.map((tab, index) => <button key={tab.id} id={`citas-tab-${tab.id}`} role="tab" type="button" className={view === tab.id ? 'active' : ''} aria-selected={view === tab.id} aria-controls={`citas-panel-${tab.id}`} tabIndex={view === tab.id ? 0 : -1} onClick={() => setView(tab.id)} onKeyDown={event => {
+        const next = event.key === 'ArrowRight' ? (index + 1) % tabs.length : event.key === 'ArrowLeft' ? (index + tabs.length - 1) % tabs.length : event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : null;
+        if (next === null) return;
+        event.preventDefault(); setView(tabs[next].id); document.getElementById(`citas-tab-${tabs[next].id}`)?.focus();
+      }}>{tab.label}</button>)}
+    </div>
 
+    <div id="citas-panel-agenda" role="tabpanel" aria-labelledby="citas-tab-agenda" tabIndex={0} hidden={view !== 'agenda'}>
     {view === 'agenda' && <div className="workspace-grid">
       <section className="agenda-panel" aria-labelledby="agenda-title"><div className="section-heading"><div><h2 id="agenda-title">Agenda del día</h2></div><label className="compact-field">Fecha<input type="date" value={date} onChange={event => setDate(event.target.value)} /></label></div>{renderFilters()}
-        {loading || loadingAgenda ? <p className="empty-state" role="status">Cargando agenda…</p> : agenda.length === 0 ? <p className="empty-state">No hay citas para los filtros seleccionados.</p> : <div className="appointment-list">{agenda.map(cita => renderAppointment(cita))}</div>}
+        {loading || loadingAgenda ? <p className="empty-state" role="status">Cargando agenda…</p> : !agendaReady ? <EmptyState title="La agenda de esta selección no está disponible." suggestion="Elige otra fecha o revisa los filtros." /> : agenda.length === 0 ? <EmptyState title="No hay citas para los filtros seleccionados." suggestion="Elige otra fecha o programa una nueva cita." /> : <div className="table-scroll" role="region" aria-label="Agenda del día" tabIndex={0}><table className="appointments-table"><caption>Citas del {date} · {agenda.length} resultados con los filtros aplicados</caption><thead><tr>{['Hora', 'Paciente', 'Servicio · profesional', 'Consultorio', 'Modalidad', 'Importe', 'Estado', 'Acciones'].map(label => <th scope="col" key={label} className={label === 'Importe' ? 'amount' : undefined}>{label}</th>)}</tr></thead><tbody>{agenda.map(cita => renderAppointment(cita))}</tbody></table></div>}
       </section>
-      {can('PROGRAMAR') && <section className="booking-panel" aria-labelledby="booking-title"><h2 id="booking-title">Nueva cita</h2><p className="section-copy">Elige los recursos y confirma un horario libre.</p>
-        {loading ? <p role="status">Cargando catálogo…</p> : !context ? <p className="empty-state">El catálogo de citas no está disponible en este entorno.</p> : <form onSubmit={submitBooking} aria-busy={busy}><label>Paciente<select required value={booking.pacienteId} onChange={event => updateBooking('pacienteId', event.target.value)}>{context.pacientes.map(item => <option key={item.id} value={item.id}>{item.nombre}</option>)}</select></label><label>Servicio<select required value={booking.servicioId} onChange={event => updateBooking('servicioId', event.target.value)}>{context.servicios.map(item => <option key={item.id} value={item.id}>{item.nombre} ({item.duracionMinutos} min)</option>)}</select></label><div className="two-fields"><label>Profesional<select required value={booking.profesionalId} onChange={event => updateBooking('profesionalId', event.target.value)}>{context.profesionales.map(item => <option key={item.id} value={item.id}>{item.nombre}</option>)}</select></label><label>Consultorio<select required value={booking.consultorioId} onChange={event => updateBooking('consultorioId', event.target.value)}>{context.consultorios.map(item => <option key={item.id} value={item.id}>{item.nombre}</option>)}</select></label></div><label>Modalidad<select required value={booking.modalidad} onChange={event => updateBooking('modalidad', event.target.value)}>{selectedService?.modalidades.map(item => <option key={item.codigo} value={item.codigo}>{item.nombre} · {money(item.importe)}</option>)}</select></label><label>Fecha<input required type="date" value={booking.fecha} onChange={event => { updateBooking('fecha', event.target.value); setBooking(current => ({ ...current, hora: '' })); }} /></label><fieldset className="slot-field"><legend>Horarios disponibles</legend>{slots.length === 0 ? <p className="field-help">No hay horarios libres para esta selección.</p> : <div className="slot-grid">{slots.map(slot => <label className="slot-option" key={slot.inicio}><input type="radio" name="booking-slot" value={time(slot.inicio)} checked={booking.hora === time(slot.inicio)} onChange={event => updateBooking('hora', event.target.value)} /><span>{time(slot.inicio)}</span></label>)}</div>}</fieldset><button className="primary-button" type="submit" disabled={busy}>{busy ? 'Guardando…' : 'Programar cita'}<span aria-hidden="true">→</span></button></form>}
+      {can('PROGRAMAR') && <section className="booking-panel" aria-labelledby="booking-title">
+        <h2 id="booking-title">Nueva cita</h2>
+        <p className="section-copy">Elige los recursos y confirma un horario libre.</p>
+        {loading ? <p role="status">Cargando catálogo…</p> : !context ? <p className="empty-state">El catálogo de citas no está disponible en este entorno.</p> : <form onSubmit={submitBooking} aria-busy={busy}>
+          <fieldset className="booking-step">
+            <legend>1. Paciente y servicio</legend>
+            <div className="two-fields">
+              <label>Paciente<select required value={booking.pacienteId} onChange={event => updateBooking('pacienteId', event.target.value)}>
+                {context.pacientes.map(item => <option key={item.id} value={item.id}>{item.nombre}</option>)}
+              </select></label>
+              <label>Servicio<select required value={booking.servicioId} onChange={event => updateBooking('servicioId', event.target.value)}>
+                {context.servicios.map(item => <option key={item.id} value={item.id}>{item.nombre} ({item.duracionMinutos} min)</option>)}
+              </select></label>
+            </div>
+          </fieldset>
+          <fieldset className="booking-step">
+            <legend>2. Profesional y consultorio</legend>
+            <div className="two-fields">
+              <label>Profesional<select required value={booking.profesionalId} onChange={event => updateBooking('profesionalId', event.target.value)}>
+                {context.profesionales.map(item => <option key={item.id} value={item.id}>{item.nombre}</option>)}
+              </select></label>
+              <label>Consultorio<select required value={booking.consultorioId} onChange={event => updateBooking('consultorioId', event.target.value)}>
+                {context.consultorios.map(item => <option key={item.id} value={item.id}>{item.nombre}</option>)}
+              </select></label>
+            </div>
+            <label>Modalidad<select required value={booking.modalidad} onChange={event => updateBooking('modalidad', event.target.value)}>
+              {selectedService?.modalidades.map(item => <option key={item.codigo} value={item.codigo}>{item.nombre} · {money(item.importe)}</option>)}
+            </select></label>
+          </fieldset>
+          <fieldset className="booking-step">
+            <legend>3. Fecha y horario</legend>
+            <label>Fecha<input required type="date" value={booking.fecha} onChange={event => { updateBooking('fecha', event.target.value); setBooking(current => ({ ...current, hora: '' })); }} /></label>
+            <fieldset className="slot-field">
+              <legend>Horarios disponibles</legend>
+              {slots.length === 0 ? <p className="field-help">No hay horarios libres para esta selección.</p> : <div className="slot-grid">
+                {slots.map(slot => <label className="slot-option" key={slot.inicio}>
+                  <input type="radio" name="booking-slot" value={time(slot.inicio)} checked={booking.hora === time(slot.inicio)} onChange={event => updateBooking('hora', event.target.value)} />
+                  <span>{time(slot.inicio)}</span>
+                </label>)}
+              </div>}
+            </fieldset>
+          </fieldset>
+          <section className="booking-summary" aria-labelledby="reservation-summary-title">
+            <h3 id="reservation-summary-title">Resumen de la reserva</h3>
+            <dl>
+              <div><dt>Paciente</dt><dd>{context.pacientes.find(item => item.id === booking.pacienteId)?.nombre || 'Por elegir'}</dd></div>
+              <div><dt>Servicio</dt><dd>{selectedService?.nombre || 'Por elegir'}</dd></div>
+              <div><dt>Profesional</dt><dd>{context.profesionales.find(item => item.id === booking.profesionalId)?.nombre || 'Por elegir'}</dd></div>
+              <div><dt>Consultorio</dt><dd>{context.consultorios.find(item => item.id === booking.consultorioId)?.nombre || 'Por elegir'}</dd></div>
+              <div><dt>Modalidad e importe</dt><dd>{selectedMode ? `${selectedMode.nombre} · ${money(selectedMode.importe)}` : 'Por elegir'}</dd></div>
+              <div><dt>Fecha y hora</dt><dd>{readableDate(booking.fecha)} · {booking.hora || 'Elige un horario'}</dd></div>
+            </dl>
+          </section>
+          <button className="primary-button" type="submit" disabled={busy}>{busy ? 'Guardando…' : 'Programar cita'}<span aria-hidden="true">→</span></button>
+        </form>}
       </section>}
     </div>}
+    </div>
 
+    <div id="citas-panel-atencion" role="tabpanel" aria-labelledby="citas-tab-atencion" tabIndex={0} hidden={view !== 'atencion'}>
     {view === 'atencion' && <section className="operation-panel" aria-labelledby="attention-title"><div className="section-heading"><div><h2 id="attention-title">Sala de espera y atención</h2><p className="section-copy">Registra llegadas y sigue las atenciones activas.</p></div><label className="compact-field">Fecha<input type="date" value={date} onChange={event => setDate(event.target.value)} /></label></div>{renderAttentionFilters()}
-      {loadingAttention ? <p className="empty-state" role="status">Cargando sala de espera…</p> : <div className="attention-columns"><section aria-labelledby="waiting-title"><h3 id="waiting-title">En espera <span className="count-pill">{attention?.enEspera.length || 0}</span></h3>{!attention?.enEspera.length ? <p className="empty-state">No hay pacientes en espera.</p> : <div className="appointment-list">{attention.enEspera.map(cita => <article className="appointment-card" key={cita.id}><div className="appointment-time"><strong>{time(cita.inicio)}</strong><span>{wait(cita.llegadaEn, now)}</span></div><div className="appointment-info"><div className="appointment-topline"><strong>{cita.paciente}</strong><span className="state-badge state-en_espera">En espera</span></div><p>{cita.profesional} · {cita.servicio}</p><small>Llegó {dateTime(cita.llegadaEn)}</small></div><div className="appointment-actions">{can('INICIAR_ATENCION') && (!context?.profesionalAsignadoId || context.profesionalAsignadoId === cita.profesionalId) && <button type="button" className="link-button" disabled={busy} onClick={() => transition(cita, 'iniciarAtencion', `¿Iniciar la atención de ${cita.paciente}?`, 'La atención inició correctamente.')}>Iniciar atención</button>}{can('REGISTRAR_RETIRO') && <button type="button" className="link-button" disabled={busy} onClick={() => openClosure(cita, 'retiro')}>Registrar retiro</button>}</div></article>)}</div>}</section><section aria-labelledby="active-title"><h3 id="active-title">En atención <span className="count-pill">{attention?.enAtencion.length || 0}</span></h3>{!attention?.enAtencion.length ? <p className="empty-state">No hay atenciones en curso.</p> : <div className="appointment-list">{attention.enAtencion.map(cita => <article className="appointment-card" key={cita.id}><div className="appointment-time"><strong>{time(cita.inicio)}</strong><span>En curso</span></div><div className="appointment-info"><div className="appointment-topline"><strong>{cita.paciente}</strong><span className="state-badge state-en_atencion">En atención</span></div><p>{cita.profesional} · {cita.servicio}</p><small>Inició {dateTime(cita.atencionIniciadaEn)}</small></div>{can('FINALIZAR_ATENCION') && (!context?.profesionalAsignadoId || context.profesionalAsignadoId === cita.profesionalId) && <button type="button" className="link-button" disabled={busy} onClick={() => transition(cita, 'finalizarAtencion', `¿Finalizar la atención de ${cita.paciente}?`, 'La atención finalizó correctamente.')}>Finalizar atención</button>}</article>)}</div>}</section></div>}
+      {loadingAttention ? <p className="empty-state" role="status">Cargando sala de espera…</p> : !attentionReady ? <EmptyState title="La sala de esta selección no está disponible." suggestion="Elige otra fecha o revisa el filtro de profesional." /> : <div className="attention-columns">
+        <section aria-labelledby="waiting-title"><h3 id="waiting-title">En espera <span className="count-pill">{attention?.enEspera.length || 0}</span></h3>{!attention?.enEspera.length ? <EmptyState title="No hay pacientes en espera." suggestion="Registra una llegada desde la agenda del día." /> : <div className="appointment-list">
+          {attention.enEspera.map(cita => <article className="appointment-card" key={cita.id}><div className="appointment-time"><strong>{time(cita.inicio)}</strong><span className="waiting-time"><Icon name="clock" />{wait(cita.llegadaEn, now)}</span></div>
+            <div className="appointment-info"><div className="appointment-topline"><strong>{cita.paciente}</strong><span className="state-badge state-en_espera">En espera</span></div><p>{cita.profesional} · {cita.servicio}</p><small>Llegó {dateTime(cita.llegadaEn)}</small></div>
+            <div className="appointment-actions">{can('INICIAR_ATENCION') && (!context?.profesionalAsignadoId || context.profesionalAsignadoId === cita.profesionalId) && <button type="button" className="secondary-button" disabled={busy} onClick={() => transition(cita, 'iniciarAtencion', `¿Iniciar la atención de ${cita.paciente}?`, 'La atención inició correctamente.')}>Iniciar atención</button>}{can('REGISTRAR_RETIRO') && <button type="button" className="danger-button" disabled={busy} onClick={() => openClosure(cita, 'retiro')}>Registrar retiro</button>}</div></article>)}</div>}</section>
+        <section aria-labelledby="active-title"><h3 id="active-title">En atención <span className="count-pill">{attention?.enAtencion.length || 0}</span></h3>{!attention?.enAtencion.length ? <EmptyState title="No hay atenciones en curso." suggestion="Inicia una atención desde la columna En espera." /> : <div className="appointment-list">
+          {attention.enAtencion.map(cita => <article className="appointment-card" key={cita.id}><div className="appointment-time"><strong>{time(cita.inicio)}</strong><span>En curso</span></div>
+            <div className="appointment-info"><div className="appointment-topline"><strong>{cita.paciente}</strong><span className="state-badge state-en_atencion">En atención</span></div><p>{cita.profesional} · {cita.servicio}</p><small>Inició {dateTime(cita.atencionIniciadaEn)}</small></div>{can('FINALIZAR_ATENCION') && (!context?.profesionalAsignadoId || context.profesionalAsignadoId === cita.profesionalId) && <button type="button" className="secondary-button" disabled={busy} onClick={() => transition(cita, 'finalizarAtencion', `¿Finalizar la atención de ${cita.paciente}?`, 'La atención finalizó correctamente.')}>Finalizar atención</button>}</article>)}</div>}</section></div>}
     </section>}
+    </div>
 
-    {view === 'dashboard' && <section className="dashboard-panel" aria-labelledby="dashboard-title"><div className="section-heading"><div><h2 id="dashboard-title">Dashboard operativo</h2><p className="section-copy">Resumen de las citas del día según sus estados confirmados.</p></div><label className="compact-field">Fecha<input type="date" value={date} onChange={event => setDate(event.target.value)} /></label></div>{renderFilters()}{loadingDashboard ? <p className="empty-state" role="status">Cargando dashboard…</p> : !dashboard ? <p className="empty-state">No hay datos para mostrar.</p> : <><div className="dashboard-cards"><article><span>Total de citas</span><strong>{dashboard.total}</strong></article><article><span>En espera</span><strong>{dashboard.enEspera}</strong></article><article><span>Atendidas</span><strong>{dashboard.atendidas}</strong></article><article><span>Ausentes</span><strong>{dashboard.ausentes}</strong></article></div><div className="dashboard-states">{statusKeys.map(status => <div key={status}><span className={`state-badge state-${status.toLowerCase()}`}>{statusLabel[status]}</span><strong>{dashboard.porEstado[status] || 0}</strong></div>)}</div><p className="updated-at">Actualizado {dateTime(dashboard.actualizadoEn)} · filtros aplicados para {dashboard.fecha}</p><button type="button" className="secondary-button" onClick={refresh}>Actualizar dashboard</button></>}</section>}
+    <div id="citas-panel-dashboard" role="tabpanel" aria-labelledby="citas-tab-dashboard" tabIndex={0} hidden={view !== 'dashboard'}>
+    {view === 'dashboard' && <section className="dashboard-panel" aria-labelledby="dashboard-title"><div className="section-heading"><div><h2 id="dashboard-title">Resumen del día</h2><p className="section-copy">Resumen de las citas del día según sus estados confirmados.</p></div><label className="compact-field">Fecha<input type="date" value={date} onChange={event => setDate(event.target.value)} /></label></div>{renderFilters()}{loadingDashboard ? <p className="empty-state" role="status">Cargando resumen del día…</p> : !dashboard || !dashboardReady ? <EmptyState title="No hay datos para mostrar." suggestion="Elige otra fecha o actualiza el resumen." /> : <><div className="dashboard-cards"><article><span>Total de citas</span><strong>{dashboard.total}</strong></article><article><span>En espera</span><strong>{dashboard.enEspera}</strong></article><article><span>Atendidas</span><strong>{dashboard.atendidas}</strong></article><article><span>Ausentes</span><strong>{dashboard.ausentes}</strong></article></div><div className="dashboard-states">{statusKeys.map(status => <div key={status}><span className={`state-badge state-${status.toLowerCase()}`}>{statusLabel[status]}</span><span className="state-bar" aria-hidden="true"><span style={{ width: `${dashboard.total ? Math.min(100, (dashboard.porEstado[status] || 0) / dashboard.total * 100) : 0}%` }} /></span><strong>{dashboard.porEstado[status] || 0}</strong></div>)}</div><p className="updated-at">Actualizado {dateTime(dashboard.actualizadoEn)} · filtros aplicados para {dashboard.fecha}</p><button type="button" className="secondary-button" onClick={refresh}>Actualizar resumen</button></>}</section>}
+
+    </div>
 
     {reprogramming && <div className="dialog-backdrop"><section className="dialog" role="dialog" aria-modal="true" aria-labelledby="reprogram-title"><div className="section-heading"><div><h2 id="reprogram-title" tabIndex={-1} ref={dialogTitle}>Reprogramar cita</h2></div><button type="button" className="dialog-close" aria-label="Cerrar" onClick={closeReprogram}>×</button></div><p className="section-copy">{reprogramming.paciente} · {reprogramming.servicio}. La duración y el importe se conservarán.</p><form onSubmit={submitReprogram}><label>Nueva fecha<input required type="date" value={reprogramDate} onChange={event => setReprogramDate(event.target.value)} /></label><label>Nueva hora<input required type="time" step="900" value={reprogramTime} onChange={event => setReprogramTime(event.target.value)} /></label><label>Motivo<textarea required minLength={3} maxLength={500} value={reason} onChange={event => setReason(event.target.value)} /></label><div className="dialog-actions"><button type="button" className="secondary-button" onClick={closeReprogram}>Cancelar</button><button type="submit" className="primary-button" disabled={busy}>{busy ? 'Guardando…' : 'Confirmar cambio'}</button></div></form></section></div>}
-    {closing && <div className="dialog-backdrop"><section className="dialog" role="dialog" aria-modal="true" aria-labelledby="closure-title"><div className="section-heading"><div><p className="eyebrow">Cierre de cita</p><h2 id="closure-title" tabIndex={-1} ref={dialogTitle}>{closing.action === 'cancelar' ? 'Cancelar cita' : closing.action === 'retiro' ? 'Registrar retiro' : 'Registrar ausencia'}</h2></div><button type="button" className="dialog-close" aria-label="Cerrar" onClick={closeClosure}>×</button></div><p className="section-copy">{closing.cita.paciente} · {closing.cita.servicio}.</p><form onSubmit={submitClosure}>{closing.action !== 'ausencia' && <label>Motivo<textarea required maxLength={500} value={reason} onChange={event => setReason(event.target.value)} /></label>}{closing.action === 'ausencia' && <p className="section-copy">Confirma que terminó el intervalo programado y no se registró una llegada.</p>}<div className="dialog-actions"><button type="button" className="secondary-button" onClick={closeClosure}>Cancelar</button><button type="submit" className="primary-button" disabled={busy}>{busy ? 'Guardando…' : closing.action === 'ausencia' ? 'Confirmar ausencia' : 'Confirmar cierre'}</button></div></form></section></div>}
+    {closing && <div className="dialog-backdrop"><section className="dialog" role="dialog" aria-modal="true" aria-labelledby="closure-title"><div className="section-heading"><div><p className="eyebrow">Cierre de cita</p><h2 id="closure-title" tabIndex={-1} ref={dialogTitle}>{closing.action === 'cancelar' ? 'Cancelar cita' : closing.action === 'retiro' ? 'Registrar retiro' : 'Registrar ausencia'}</h2></div><button type="button" className="dialog-close" aria-label="Cerrar" onClick={closeClosure}>×</button></div><p className="section-copy">{closing.cita.paciente} · {closing.cita.servicio}.</p><form onSubmit={submitClosure}>{closing.action !== 'ausencia' && <label>Motivo<textarea required maxLength={500} value={reason} onChange={event => setReason(event.target.value)} /></label>}{closing.action === 'ausencia' && <p className="section-copy">Confirma que terminó el intervalo programado y no se registró una llegada.</p>}<div className="dialog-actions"><button type="button" className="secondary-button" onClick={closeClosure}>Cancelar</button><button type="submit" className="danger-button" disabled={busy}>{busy ? 'Guardando…' : closing.action === 'ausencia' ? 'Confirmar ausencia' : 'Confirmar cierre'}</button></div></form></section></div>}
   </section>;
+}
+
+function EmptyState({ title, suggestion }: { title: string; suggestion: string }) {
+  return <div className="empty-state appointment-empty"><Icon name="calendar" /><p>{title}</p><small>{suggestion}</small></div>;
 }
 
 function wait(arrival: string | null | undefined, now: number) {

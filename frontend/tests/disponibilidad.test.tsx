@@ -43,8 +43,11 @@ describe('Disponibilidad',()=>{
   it('lista los turnos del recurso seleccionado y permite desactivarlos',async()=>{
     const desactivar=vi.fn((_url: string,_options: RequestInit)=>response(200,{}));setup(desactivar);
     render(<DisponibilidadPanel onExpired={vi.fn()}/>);
+    expect(screen.getByRole('heading', { name: 'Elige un profesional o consultorio' })).toBeVisible();
+    expect(screen.getByText(/Recepción podrá reservar citas dentro/)).toBeVisible();
     fireEvent.change(await screen.findByLabelText('Recurso'),{target:{value:'p1'}});
     expect(await screen.findByText(/2026-10-15.*08:00:00–12:00:00.*Disponible.*Activo/)).toBeVisible();
+    expect(screen.queryByRole('heading', { name: 'Elige un profesional o consultorio' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button',{name:'Desactivar'}));
     await waitFor(()=>expect(desactivar).toHaveBeenCalledTimes(1));
     const [url,options]=desactivar.mock.calls[0];

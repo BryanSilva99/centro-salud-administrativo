@@ -62,31 +62,37 @@ export function EditarPacienteForm({ paciente, onSaved, onReload, onExpired }: P
     } finally { enviando.current = false; setBusy(false); }
   }
 
-  return <form aria-label={`Editar ${paciente.codigo}`} onSubmit={e => { e.preventDefault(); void guardar(); }}>
+  return <form className="panel-card patient-form" aria-label={`Editar ${paciente.codigo}`} onSubmit={e => { e.preventDefault(); void guardar(); }}>
     <h3>Editar paciente {paciente.codigo}</h3>
     <fieldset disabled={busy || conflicto}><legend>Documento</legend>
-      <label htmlFor="editar-paciente-tipo">Tipo de documento</label>
-      <select id="editar-paciente-tipo" value={tipo} onChange={e => setTipo(e.target.value as TipoDocumento)}>
-        {(Object.keys(formatos) as TipoDocumento[]).map(t => <option key={t} value={t}>{formatos[t].nombre}</option>)}
-      </select>
-      <label htmlFor="editar-paciente-numero">Número de documento</label>
-      <input id="editar-paciente-numero" required autoComplete="off" maxLength={9} pattern={formatos[tipo].patron}
-        inputMode={tipo === 'DNI' ? 'numeric' : 'text'} aria-describedby="editar-paciente-numero-ayuda" {...campo('numeroDocumento')} />
-      <p id="editar-paciente-numero-ayuda" className="access-help">{formatos[tipo].ayuda} Un cambio de documento vuelve a verificar que no esté en uso.</p>
+      <div className="field-grid">
+        <div><label htmlFor="editar-paciente-tipo">Tipo de documento</label>
+        <select id="editar-paciente-tipo" value={tipo} onChange={e => setTipo(e.target.value as TipoDocumento)}>
+          {(Object.keys(formatos) as TipoDocumento[]).map(t => <option key={t} value={t}>{formatos[t].nombre}</option>)}
+        </select></div>
+        <div><label htmlFor="editar-paciente-numero">Número de documento</label>
+        <input id="editar-paciente-numero" required autoComplete="off" maxLength={9} pattern={formatos[tipo].patron}
+          inputMode={tipo === 'DNI' ? 'numeric' : 'text'} aria-describedby="editar-paciente-numero-ayuda" {...campo('numeroDocumento')} />
+        <p id="editar-paciente-numero-ayuda" className="access-help">{formatos[tipo].ayuda} Un cambio de documento vuelve a verificar que no esté en uso.</p></div>
+      </div>
     </fieldset>
     <fieldset disabled={busy || conflicto}><legend>Datos personales</legend>
-      <label htmlFor="editar-paciente-nombres">Nombres</label>
-      <input id="editar-paciente-nombres" required maxLength={100} autoComplete="off" {...campo('nombres')} />
-      <label htmlFor="editar-paciente-apellidos">Apellidos</label>
-      <input id="editar-paciente-apellidos" required maxLength={100} autoComplete="off" {...campo('apellidos')} />
-      <label htmlFor="editar-paciente-nacimiento">Fecha de nacimiento</label>
-      <input id="editar-paciente-nacimiento" type="date" required min="1900-01-01" max={hoyLocal()} {...campo('fechaNacimiento')} />
+      <div className="field-grid">
+        <div><label htmlFor="editar-paciente-nombres">Nombres</label>
+        <input id="editar-paciente-nombres" required maxLength={100} autoComplete="off" {...campo('nombres')} /></div>
+        <div><label htmlFor="editar-paciente-apellidos">Apellidos</label>
+        <input id="editar-paciente-apellidos" required maxLength={100} autoComplete="off" {...campo('apellidos')} /></div>
+        <div><label htmlFor="editar-paciente-nacimiento">Fecha de nacimiento</label>
+        <input id="editar-paciente-nacimiento" type="date" required min="1900-01-01" max={hoyLocal()} {...campo('fechaNacimiento')} /></div>
+      </div>
     </fieldset>
     <fieldset disabled={busy || conflicto}><legend>Contacto (opcional)</legend>
-      <label htmlFor="editar-paciente-telefono">Teléfono</label>
-      <input id="editar-paciente-telefono" type="tel" maxLength={20} autoComplete="off" {...campo('telefono')} />
-      <label htmlFor="editar-paciente-correo">Correo electrónico</label>
-      <input id="editar-paciente-correo" type="email" maxLength={254} autoComplete="off" {...campo('correo')} />
+      <div className="field-grid">
+        <div><label htmlFor="editar-paciente-telefono">Teléfono</label>
+        <input id="editar-paciente-telefono" type="tel" maxLength={20} autoComplete="off" {...campo('telefono')} /></div>
+        <div><label htmlFor="editar-paciente-correo">Correo electrónico</label>
+        <input id="editar-paciente-correo" type="email" maxLength={254} autoComplete="off" {...campo('correo')} /></div>
+      </div>
     </fieldset>
     {error && <p role="alert" className="error">{error}</p>}
     {conflicto && <button type="button" onClick={onReload}>Recargar paciente</button>}

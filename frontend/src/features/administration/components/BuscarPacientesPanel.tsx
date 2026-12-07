@@ -36,17 +36,24 @@ export function BuscarPacientesPanel({ onExpired }: { onExpired: () => void }) {
   }
   return <section className="roles-panel" aria-labelledby="buscar-pacientes-titulo">
     <h2 id="buscar-pacientes-titulo">Buscar pacientes</h2>
-    <form onSubmit={e => { e.preventDefault(); setConsulta(busqueda); setPagina(0); setSeleccionId(''); setNotice(''); }}>
+    <form className="panel-card search-form" onSubmit={e => { e.preventDefault(); setConsulta(busqueda); setPagina(0); setSeleccionId(''); setNotice(''); }}>
       <label htmlFor="buscar-paciente">Documento, nombre o código</label>
       <input id="buscar-paciente" value={busqueda} maxLength={150} disabled={busy} onChange={e => setBusqueda(e.target.value)} />
       <button disabled={busy}>Buscar</button>
     </form>
-    {lista.elementos.length === 0 && <p className="notice">Sin resultados en esta página.</p>}
-    {lista.elementos.length > 0 && <ul className="account-picker" aria-label="Pacientes">
-      {lista.elementos.map(p => <li key={p.id}>
-        <button type="button" aria-pressed={p.id === seleccionId} onClick={() => { setSeleccionId(p.id); setNotice(''); }}>{resumen(p)}</button>
-      </li>)}
-    </ul>}
+    {lista.elementos.length === 0 && <p className="info">Sin resultados en esta página.</p>}
+    {lista.elementos.length > 0 && <div className="table-card patient-results">
+      <h3>Resultados <span className="count-pill">{lista.elementos.length}</span></h3>
+      <p className="field-help">{lista.elementos.length} resultados en esta página{lista.hayMas ? ' · Hay más en la página siguiente.' : '.'}</p>
+      <div className="table-scroll" role="region" aria-label="Pacientes" tabIndex={0}><table>
+        <caption className="sr-only">Pacientes encontrados en esta página</caption>
+        <thead><tr><th scope="col">Código</th><th scope="col">Nombre</th><th scope="col">Documento</th><th scope="col">Acción</th></tr></thead>
+        <tbody>{lista.elementos.map(p => <tr key={p.id} className={p.id === seleccionId ? 'patient-selected' : undefined}>
+          <th scope="row">{p.codigo}</th><td>{p.nombres} {p.apellidos}</td><td>{p.tipoDocumento} · {p.numeroDocumento}</td>
+          <td><button className="secondary-button" type="button" aria-label={resumen(p)} aria-pressed={p.id === seleccionId} onClick={() => { setSeleccionId(p.id); setNotice(''); }}>{p.id === seleccionId ? 'Seleccionado' : 'Editar paciente'}</button></td>
+        </tr>)}</tbody>
+      </table></div>
+    </div>}
     <div className="pagination">
       <button disabled={busy || pagina === 0} onClick={() => setPagina(p => p - 1)}>Página anterior</button>
       <span>Página {pagina + 1}</span>
