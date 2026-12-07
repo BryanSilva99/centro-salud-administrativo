@@ -130,8 +130,8 @@ export function SessionView({ cuenta, onExit, onRefresh }: { cuenta: Cuenta; onE
           <section className="quick-access" aria-labelledby="work-title">
             <h2 id="work-title">Tu trabajo</h2>
             {accesos.length > 0 ? <ul className="quick-access-grid">{accesos.map(acceso => <li key={acceso.id}>
-              <button type="button" className="quick-access-card" aria-label={`Ir a ${acceso.nombre}`} aria-describedby={`quick-${acceso.id}`} onClick={() => setVista(acceso.id)}>
-                <span className="quick-access-icon"><Icon name={acceso.icono} /></span><span><span className="quick-access-title">{acceso.nombre}</span><span id={`quick-${acceso.id}`} className="quick-access-description">{acceso.descripcion}</span></span><span aria-hidden="true">→</span>
+              <button type="button" className="quick-access-card" onClick={() => setVista(acceso.id)}>
+                <span className="quick-access-icon"><Icon name={acceso.icono} /></span><span><span className="quick-access-title"><span className="sr-only">Ir a</span>{' '}{acceso.nombre}</span>{' '}<span id={`quick-${acceso.id}`} className="quick-access-description">{acceso.descripcion}</span></span><span aria-hidden="true">→</span>
               </button>
             </li>)}</ul> : <p className="info">No tienes secciones disponibles con los permisos actuales de tu cuenta.</p>}
           </section>

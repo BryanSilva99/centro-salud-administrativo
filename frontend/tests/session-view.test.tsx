@@ -40,7 +40,7 @@ describe('Estructura e Inicio por rol', () => {
 
   it('las tarjetas navegan como el menú y vuelve al saludo con foco; la revocación retira ambos accesos', () => {
     const { rerender } = render(<SessionView cuenta={cuenta} {...props} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Ir a Registrar paciente' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Ir a Registrar paciente/ }));
     expect(screen.getByRole('form', { name: 'Registrar paciente' })).toBeVisible();
     expect(within(navigation()).getByRole('button', { name: 'Registrar paciente' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByLabelText('Ubicación actual')).toHaveTextContent('Inicio / Registrar paciente');
