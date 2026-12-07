@@ -1,0 +1,83 @@
+# Despliegue en Dokploy (VPS). Alternativa a render.yaml; no reemplaza a compose.yaml (local).
+# Los valores sensibles se definen en la pestaña Environment de Dokploy, nunca en el repositorio.
+# Frontera de red (DA-11): solo el frontend recibe tráfico, vía Traefik de Dokploy (pestaña Domains).
+# PostgreSQL y backend no publican puertos.
+services:
+  postgres:
+    image: postgres:18.4-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: centro_salud
+      POSTGRES_USER: centro_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en Environment}
+      DB_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en Environment}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./infra/docker/init-db.sh:/docker-entrypoint-initdb.d/10-app-user.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U centro_admin -d centro_salud"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+      start_period: 10s
+    mem_limit: 512m
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/centro_salud
+      DB_USERNAME: centro_salud
+      DB_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en Environment}
+      SERVER_PORT: "8080"
+      SPRING_SERVLET_ENCODING_CHARSET: UTF-8
+      SPRING_SERVLET_ENCODING_FORCE: "true"
+      # "true" solo si el dominio se sirve con HTTPS (si no, el navegador no envía la cookie).
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-true}
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=60.0 -XX:+UseSerialGC -Xss512k"
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
+      SERVER_TOMCAT_THREADS_MAX: "20"
+      # Telemetría (EV-05). Vacíos = sin exportación.
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      SIGNOZ_INGESTION_KEY: ${SIGNOZ_INGESTION_KEY:-}
+      OTEL_SERVICE_NAME: centro-salud-api
+      OTEL_DEPLOYMENT_ENVIRONMENT: dokploy
+      OTEL_TRACES_SAMPLER_ARG: "1.0"
+    depends_on:
+      postgres:
+        condition: service_healthy
+        restart: true
+    mem_limit: 768m
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    expose:
+      - "80"
+    depends_on:
+      backend:
+        condition: service_healthy
+        restart: true
+    mem_limit: 128m
+
+  # Aprovisiona el ADM inicial una sola vez por despliegue y termina.
+  # Idempotente: si la cuenta existe la verifica y no la modifica.
+  bootstrap:
+    build: ./infra/docker
+    restart: "no"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: centro_salud
+      DB_USERNAME: centro_salud
+      DB_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en Environment}
+      ADMIN_IDENTIFIER: ${ADMIN_IDENTIFIER:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Define ADMIN_PASSWORD en Environment}
+    depends_on:
+      backend:
+        condition: service_healthy
+    mem_limit: 128m
+
+volumes:
+  postgres_data:
